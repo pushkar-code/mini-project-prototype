@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DermaNet — Skin Lesion Classification</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════
+       NAVBAR
+  ══════════════════════════════════════════════ -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="nav-brand">
+        <span class="brand-dot"></span>
+        <span class="brand-name">DermaNet</span>
+        <span class="brand-tag">Research Prototype</span>
+      </div>
+      <a href="#demo" class="nav-cta">Try Demo →</a>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════
+       HERO
+  ══════════════════════════════════════════════ -->
+  <header class="hero">
+    <div class="container">
+      <div class="hero-eyebrow">Skin Lesion Research · HAM10000 · 7-Class Classification</div>
+      <h1 class="hero-title">Confidence-Aware<br/>Ensemble Fusion</h1>
+      <p class="hero-sub">
+        A three-network ensemble (VGG16/19 · InceptionV3 · DenseNet-201) with
+        entropy-weighted fusion achieving a <strong>+0.5% accuracy gain</strong>
+        over baseline simple averaging on dermoscopic images.
+      </p>
+      <div class="hero-actions">
+        <a href="#architecture" class="btn-primary">View Architecture</a>
+        <a href="#demo" class="btn-ghost">Run Demo</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════
+       ARCHITECTURE FLOW
+  ══════════════════════════════════════════════ -->
+  <section id="architecture" class="arch-section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Pipeline Architecture</h2>
+        <p class="section-sub">8-stage classification pipeline — step 5 is the novel contribution</p>
+      </div>
+
+      <!-- Snake flow wrapper: 1 → 2 → 3 → 4 ↓ then 8 ← 7 ← 6 ← 5 -->
+      <div class="arch-snake">
+
+        <!-- ROW 1 — Steps 1 → 4 (left to right) -->
+        <div class="arch-row">
+          <div class="arch-step" data-step="1">
+            <div class="step-num">01</div>
+            <div class="step-body">
+              <h4>Image Preprocessing</h4>
+              <p>Raw dermoscopic image input. Hair removal, color &amp; lighting normalization, resize to 224 × 224.</p>
+            </div>
+          </div>
+          <div class="arch-arrow">→</div>
+
+          <div class="arch-step" data-step="2">
+            <div class="step-num">02</div>
+            <div class="step-body">
+              <h4>Lesion Segmentation</h4>
+              <p>Otsu thresholding and morphological isolation to separate lesion ROI from surrounding healthy skin.</p>
+            </div>
+          </div>
+          <div class="arch-arrow">→</div>
+
+          <div class="arch-step" data-step="3">
+            <div class="step-num">03</div>
+            <div class="step-body">
+              <h4>Parallel Feature Extraction</h4>
+              <p>
+                <span class="chip">VGG16/19</span>
+                <span class="chip">InceptionV3</span>
+                <span class="chip">DenseNet-201</span>
+              </p>
+              <p class="step-hint">Multi-scale spatial features, fine texture, and deep hierarchical representations.</p>
+            </div>
+          </div>
+          <div class="arch-arrow">→</div>
+
+          <div class="arch-step" data-step="4">
+            <div class="step-num">04</div>
+            <div class="step-body">
+              <h4>Individual Predictions</h4>
+              <p>3 independent softmax probability distributions across the 7 ISIC categories; entropy calculated.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Connector Row: Step 4 down to Step 5 (Right side) -->
+        <div class="arch-connector-row">
+          <div class="connector-space"></div>
+          <div class="connector-space"></div>
+          <div class="connector-space"></div>
+          <div class="connector-space"></div>
+          <div class="connector-space"></div>
+          <div class="connector-space"></div>
+          <div class="connector-down">
+            <div class="connector-stem"></div>
+            <span class="connector-arrow">↓</span>
+          </div>
+        </div>
+
+        <!-- ROW 2 — Steps 8 ← 7 ← 6 ← 5 (right to left flow, ending at Step 8 bottom-left) -->
+        <div class="arch-row">
+          <!-- Step 8: Clinical Triage Report (Bottom-Left, under Step 1) -->
+          <div class="arch-step arch-step-triage" data-step="8">
+            <div class="triage-pill">Output</div>
+            <div class="step-num">08</div>
+            <div class="step-body">
+              <h4>Clinical Triage Report</h4>
+              <p>Predicted lesion category, calibrated probability, Shannon uncertainty, Grad-CAM heatmap, and specialist triage flag.</p>
+            </div>
+          </div>
+          <div class="arch-arrow">←</div>
+
+          <!-- Step 7: Explainable AI Grad-CAM (under Step 2) -->
+          <div class="arch-step" data-step="7">
+            <div class="step-num">07</div>
+            <div class="step-body">
+              <h4>Explainable AI (Grad-CAM)</h4>
+              <p>Gradient-weighted class activation heatmaps highlighting influential lesion regions and verifying focus.</p>
+            </div>
+          </div>
+          <div class="arch-arrow">←</div>
+
+          <!-- Step 6: Calibration & Safety Check (under Step 3) -->
+          <div class="arch-step" data-step="6">
+            <div class="step-num">06</div>
+            <div class="step-body">
+              <h4>Calibration &amp; Safety Check</h4>
+              <p>Validation data calibration, Brier score calculation. High-risk or uncertain cases trigger mandatory specialist review.</p>
+            </div>
+          </div>
+          <div class="arch-arrow">←</div>
+
+          <!-- Step 5: Ensemble Fusion (NOVEL - Bottom-Right, directly under Step 4) -->
+          <div class="arch-step arch-step-novel" data-step="5">
+            <div class="novel-pill">Novel Contribution</div>
+            <div class="step-num">05</div>
+            <div class="step-body">
+              <h4>Confidence-Aware Ensemble Fusion</h4>
+              <p>Dynamic entropy-inverse weighting: models with lower uncertainty receive higher decision weights.</p>
+              <div class="improvement-inline">
+                Accuracy Gain: <strong>+0.5%</strong> over baseline averaging
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /arch-snake -->
+      <p class="arch-caption">Decision-support prototype only; not a substitute for professional diagnosis.</p>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       LIVE DEMO
+  ══════════════════════════════════════════════ -->
+  <section id="demo" class="demo-section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Live Inference Demo</h2>
+        <p class="section-sub">Upload a dermoscopic image or select a sample to run the full 8-stage pipeline</p>
+      </div>
+
+      <!-- Upload workbench -->
+      <div class="workbench">
+        <!-- Left: upload panel -->
+        <div class="upload-panel">
+          <div class="sample-header-row">
+            <p class="upload-label">5 Demo Benchmark Cases</p>
+            <span class="sample-hint">Select a case to load image</span>
+          </div>
+          <div class="sample-row">
+            <button class="sample-chip" data-sample="nv">
+              <span class="chip-risk chip-low">Low</span>
+              <span class="chip-name">1. Nevus (NV)</span>
+            </button>
+            <button class="sample-chip" data-sample="mel">
+              <span class="chip-risk chip-high">High</span>
+              <span class="chip-name">2. Melanoma (MEL)</span>
+            </button>
+            <button class="sample-chip" data-sample="bcc">
+              <span class="chip-risk chip-high">High</span>
+              <span class="chip-name">3. Basal Cell (BCC)</span>
+            </button>
+            <button class="sample-chip" data-sample="akiec">
+              <span class="chip-risk chip-med">Med</span>
+              <span class="chip-name">4. Keratosis (AKIEC)</span>
+            </button>
+            <button class="sample-chip" data-sample="bkl">
+              <span class="chip-risk chip-low">Low</span>
+              <span class="chip-name">5. Benign Ker. (BKL)</span>
+            </button>
+          </div>
+
+          <div id="drop-zone" class="drop-zone">
+            <div class="drop-zone-content">
+              <div class="drop-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              <p class="drop-title">Drop image here</p>
+              <p class="drop-hint">JPG / PNG / BMP · or click to browse</p>
+            </div>
+            <div id="preview-container" class="preview-container hidden">
+              <img id="preview-image" src="" alt="Preview" />
+              <div class="preview-meta">
+                <span id="preview-name" class="preview-name"></span>
+                <button id="remove-image" class="remove-btn" title="Remove">✕</button>
+              </div>
+            </div>
+            <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.bmp" hidden />
+          </div>
+
+          <button id="analyze-btn" class="btn-analyze" disabled>
+            Run Analysis
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+
+        <!-- Right: pipeline progress (initially hidden) -->
+        <div id="pipeline-section" class="pipeline-panel hidden">
+          <p class="upload-label">Pipeline progress</p>
+          <div class="pipeline-track">
+            <div class="pipeline-bg"></div>
+            <div id="pipeline-fill" class="pipeline-fill"></div>
+          </div>
+          <div class="pipeline-steps">
+            <div class="pipeline-step" data-step="1"><span class="ps-num">1</span><span class="ps-label">Preprocess</span></div>
+            <div class="pipeline-step" data-step="2"><span class="ps-num">2</span><span class="ps-label">Segment</span></div>
+            <div class="pipeline-step" data-step="3"><span class="ps-num">3</span><span class="ps-label">Extract</span></div>
+            <div class="pipeline-step" data-step="4"><span class="ps-num">4</span><span class="ps-label">Predict</span></div>
+            <div class="pipeline-step" data-step="5"><span class="ps-num">5</span><span class="ps-label">Fuse</span></div>
+            <div class="pipeline-step" data-step="6"><span class="ps-num">6</span><span class="ps-label">Calibrate</span></div>
+            <div class="pipeline-step" data-step="7"><span class="ps-num">7</span><span class="ps-label">Grad-CAM</span></div>
+            <div class="pipeline-step" data-step="8"><span class="ps-num">8</span><span class="ps-label">Report</span></div>
+          </div>
+          <p id="pipeline-status" class="pipeline-status">Initializing…</p>
+        </div>
+      </div>
+
+      <!-- Loading overlay -->
+      <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loading-inner">
+          <div class="spinner"></div>
+          <p id="loading-text" class="loading-text">Processing…</p>
+        </div>
+      </div>
+
+      <!-- ── Results ─────────────────────────────── -->
+      <div id="results-section" class="results-grid hidden">
+
+        <!-- Card 1: Preprocessing + Segmentation -->
+        <div id="card-preprocess" class="result-card hidden">
+          <div class="card-header">
+            <span class="card-step">Step 1–2</span>
+            <h3 class="card-title">Preprocessing &amp; Segmentation</h3>
+          </div>
+          <div class="image-quad">
+            <div class="img-slot">
+              <img id="img-original" src="" alt="Original" />
+              <span class="img-label">Original</span>
+            </div>
+            <div class="img-slot">
+              <img id="img-preprocessed" src="" alt="Preprocessed" />
+              <span class="img-label">Preprocessed</span>
+            </div>
+            <div class="img-slot">
+              <img id="img-segmentation" src="" alt="Segmentation" />
+              <span class="img-label">Segmentation</span>
+            </div>
+            <div class="img-slot">
+              <img id="img-roi" src="" alt="ROI" />
+              <span class="img-label">Lesion ROI</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Model Predictions -->
+        <div id="card-models" class="result-card hidden">
+          <div class="card-header">
+            <span class="card-step">Step 3–4</span>
+            <h3 class="card-title">Individual Model Predictions</h3>
+          </div>
+          <div class="models-grid">
+            <div class="model-col">
+              <div class="model-head">
+                <span class="model-name">VGG16/19</span>
+                <span id="vgg-confidence" class="model-conf"></span>
+              </div>
+              <div id="vgg-bars" class="bar-chart"></div>
+            </div>
+            <div class="model-col">
+              <div class="model-head">
+                <span class="model-name">InceptionV3</span>
+                <span id="inception-confidence" class="model-conf"></span>
+              </div>
+              <div id="inception-bars" class="bar-chart"></div>
+            </div>
+            <div class="model-col">
+              <div class="model-head">
+                <span class="model-name">DenseNet-201</span>
+                <span id="densenet-confidence" class="model-conf"></span>
+              </div>
+              <div id="densenet-bars" class="bar-chart"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Ensemble Fusion -->
+        <div id="card-ensemble" class="result-card result-card-accent hidden">
+          <div class="card-header">
+            <span class="card-step card-step-novel">Step 5 — Novel</span>
+            <h3 class="card-title">Confidence-Aware Ensemble Fusion</h3>
+            <span id="improvement-badge" class="improvement-badge"></span>
+          </div>
+          <div class="ensemble-grid">
+            <div class="ensemble-col">
+              <p class="col-label">Simple Average</p>
+              <div id="simple-avg-bars" class="bar-chart"></div>
+            </div>
+            <div class="ensemble-col">
+              <p class="col-label">Confidence-Aware</p>
+              <div id="conf-aware-bars" class="bar-chart"></div>
+            </div>
+            <div class="ensemble-col ensemble-col-weights">
+              <p class="col-label">Entropy-Inverse Weights</p>
+              <div id="model-weights" class="weight-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: Calibration -->
+        <div id="card-calibration" class="result-card hidden">
+          <div class="card-header">
+            <span class="card-step">Step 6</span>
+            <h3 class="card-title">Calibration &amp; Safety Check</h3>
+          </div>
+          <div class="calibration-layout">
+            <div class="calibration-stats">
+              <div class="stat-block">
+                <span class="stat-label">Brier Score</span>
+                <span id="brier-score" class="stat-value mono"></span>
+                <span id="brier-quality" class="stat-eval"></span>
+              </div>
+              <div class="stat-block">
+                <span class="stat-label">Specialist Protocol</span>
+                <span id="specialist-text" class="stat-value"></span>
+                <span id="specialist-review" class="stat-eval"></span>
+              </div>
+              <p id="specialist-reason" class="specialist-reason"></p>
+            </div>
+            <div class="calibration-chart">
+              <p class="col-label">Reliability Diagram</p>
+              <canvas id="calibration-canvas" width="260" height="200"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 5: Grad-CAM -->
+        <div id="card-gradcam" class="result-card hidden">
+          <div class="card-header">
+            <span class="card-step">Step 7</span>
+            <h3 class="card-title">Explainable AI — Grad-CAM</h3>
+          </div>
+          <div class="gradcam-row">
+            <div class="img-slot">
+              <img id="gc-original" src="" alt="Original" />
+              <span class="img-label">Input</span>
+            </div>
+            <div class="img-slot">
+              <img id="gc-heatmap" src="" alt="Heatmap" />
+              <span class="img-label">Heat Map</span>
+            </div>
+            <div class="img-slot">
+              <img id="gc-overlay" src="" alt="Overlay" />
+              <span class="img-label">Overlay</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 6: Triage Report -->
+        <div id="card-triage" class="result-card result-card-triage hidden">
+          <div class="card-header">
+            <span class="card-step">Step 8</span>
+            <h3 class="card-title">Clinical Triage Report</h3>
+          </div>
+          <div class="triage-layout">
+            <div class="triage-left">
+              <span id="triage-class-badge" class="triage-class-badge"></span>
+              <span id="triage-risk" class="risk-flag"></span>
+            </div>
+            <div class="triage-gauges">
+              <!-- Confidence gauge -->
+              <div class="gauge-wrap">
+                <svg id="gauge-confidence" class="gauge-svg" viewBox="0 0 100 100">
+                  <circle class="gauge-track" cx="50" cy="50" r="42" />
+                  <circle class="meter-val" cx="50" cy="50" r="42" />
+                  <text class="gauge-value" x="50" y="55" text-anchor="middle"></text>
+                </svg>
+                <span class="gauge-label">Confidence</span>
+              </div>
+              <!-- Uncertainty gauge -->
+              <div class="gauge-wrap">
+                <svg id="gauge-uncertainty" class="gauge-svg gauge-svg-warn" viewBox="0 0 100 100">
+                  <circle class="gauge-track" cx="50" cy="50" r="42" />
+                  <circle class="meter-val" cx="50" cy="50" r="42" />
+                  <text class="gauge-value" x="50" y="55" text-anchor="middle"></text>
+                </svg>
+                <span class="gauge-label">Uncertainty</span>
+              </div>
+            </div>
+            <div class="triage-rec">
+              <p class="rec-label">Clinical Recommendation</p>
+              <p id="triage-recommendation-text" class="rec-text"></p>
+              <button id="download-report-btn" class="btn-download">↓ Download Report</button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /results-grid -->
+
+      <!-- Reset row -->
+      <div id="reset-wrap" class="reset-wrap hidden">
+        <button id="reset-btn" class="btn-ghost btn-reset">← New Analysis</button>
+      </div>
+
+    </div><!-- /container -->
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════════ -->
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-text">
+        DermaNet · Research Prototype &nbsp;·&nbsp;
+        Decision-support only — not a substitute for professional medical diagnosis.
+      </p>
+    </div>
+  </footer>
+
+  <script src="/static/js/main.js"></script>
+</body>
+</html>
