@@ -19,7 +19,8 @@ import streamlit as st
 from ml.benchmarks import BENCHMARKS_JSON
 from ml.config import (CLASS_NAMES, CLASS_SHORT, CLASSES, MALIGNANT, MODELS_DIR,
                        PRECANCEROUS, RESULTS_JSON)
-from ml.palette import INK, INK_SECOND, SERIES, STATUS, UI
+from ml.palette import (INK, INK_SECOND, PILLS_DARK, PILLS_LIGHT, SERIES,
+                        STATUS, UI, UI_DARK, UI_LIGHT)
 
 APP_TITLE = "Pre-Trained Models for Classification of Skin Lesion Images"
 APP_TITLE_SHORT = "Pre-Trained Models · Skin Lesions"      # the full title is too long for a browser tab
@@ -33,42 +34,102 @@ def setup_page(title: str, icon: str = "🔬") -> None:
     _inject_css()
 
 
+def _resolved_theme_type() -> str | None:
+    """'light', 'dark', or None if Streamlit cannot tell.
+
+    st.context.theme.type reflects whatever theme is ACTUALLY active, however
+    it was set — a .streamlit/config.toml default, the visitor's OS/browser
+    preference, or a manual toggle in Streamlit's own Settings menu — so this
+    is the one source of truth that covers every way "dark mode" can happen,
+    rather than guessing from any single one of them.
+    """
+    try:
+        return st.context.theme.type
+    except Exception:
+        return None
+
+
+def _css_vars(ui: dict, pills: dict) -> str:
+    """CSS custom-property declarations for one palette (light or dark)."""
+    return (
+        f"--app-bg: {ui['slate_bg']}; --app-surface: {ui['slate_surface']}; "
+        f"--app-border: {ui['slate_border']}; --app-text: {ui['slate_text']}; "
+        f"--app-text-2: {ui['slate_text_2']}; --app-text-3: {ui['slate_text_3']}; "
+        + "; ".join(f"--pill-{k}-bg: {v[0]}; --pill-{k}-fg: {v[1]}"
+                    for k, v in pills.items())
+    )
+
+
 def _inject_css() -> None:
-    """Minimal, professional chrome carried over from the Flask prototype."""
+    """Professional chrome, readable in both light and dark Streamlit themes.
+
+    The ruleset below is written ONCE, entirely in terms of CSS custom
+    properties (--app-*, --pill-*). Only the :root declaration of those
+    properties differs between light and dark — so the two palettes can never
+    drift out of sync with each other the way two separate copies of the same
+    ruleset eventually would.
+
+    Previously every colour here was a single light-mode hex value with no
+    background of its own (h1/h2/h3, .page-sub): on Streamlit's actual dark
+    theme that put dark, near-black text directly onto a dark page with
+    nothing to lift it — exactly the unreadable contrast this fixes.
+    """
+    theme_type = _resolved_theme_type()
+
+    light_vars = _css_vars(UI_LIGHT, PILLS_LIGHT)
+    dark_vars = _css_vars(UI_DARK, PILLS_DARK)
+
+    if theme_type == "dark":
+        # Streamlit told us definitively: use dark, unconditionally.
+        root_block = f":root {{ {dark_vars} }}"
+    elif theme_type == "light":
+        # Streamlit told us definitively: use light, and do NOT let an OS
+        # dark-mode preference override an explicit light choice below.
+        root_block = f":root {{ {light_vars} }}"
+    else:
+        # Streamlit could not tell us (st.context.theme unavailable or mid
+        # toggle): default to light, fall back to the OS/browser signal.
+        root_block = (
+            f":root {{ {light_vars} }}\n"
+            f"      @media (prefers-color-scheme: dark) {{ :root {{ {dark_vars} }} }}"
+        )
+
     st.markdown(f"""
     <style>
+      {root_block}
+
       .block-container {{ padding-top: 2.2rem; padding-bottom: 3rem; max-width: 1180px; }}
-      h1, h2, h3 {{ color: {UI['slate_text']}; letter-spacing: -0.015em; }}
+      h1, h2, h3 {{ color: var(--app-text); letter-spacing: -0.015em; }}
       h1 {{ font-size: 1.75rem !important; font-weight: 700; }}
       h2 {{ font-size: 1.22rem !important; font-weight: 650; margin-top: 1.9rem; }}
       h3 {{ font-size: 1.02rem !important; font-weight: 600; }}
 
-      .page-sub {{ color: {UI['slate_text_2']}; font-size: 0.94rem;
+      .page-sub {{ color: var(--app-text-2); font-size: 0.94rem;
                    margin: -0.35rem 0 1.5rem 0; line-height: 1.55; }}
 
       /* Rule above a section, instead of heavy card borders */
-      .sec {{ border-top: 1px solid {UI['slate_border']}; margin: 2.1rem 0 0.9rem 0;
+      .sec {{ border-top: 1px solid var(--app-border); margin: 2.1rem 0 0.9rem 0;
               padding-top: 1.1rem; }}
 
       div[data-testid="stMetric"] {{
-        background: {UI['slate_surface']}; border: 1px solid {UI['slate_border']};
+        background: var(--app-surface); border: 1px solid var(--app-border);
         border-radius: 10px; padding: 0.85rem 1rem; }}
       div[data-testid="stMetricValue"] {{ font-size: 1.5rem; font-weight: 650;
-        color: {UI['slate_text']}; }}
-      div[data-testid="stMetricLabel"] {{ color: {UI['slate_text_2']};
+        color: var(--app-text); }}
+      div[data-testid="stMetricLabel"] {{ color: var(--app-text-2);
         font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.045em; }}
 
       .pill {{ display: inline-block; padding: 0.16rem 0.6rem; border-radius: 999px;
                font-size: 0.73rem; font-weight: 650; letter-spacing: 0.03em; }}
-      .pill-good {{ background: #dcfce7; color: #14532d; }}
-      .pill-warn {{ background: #fef3c7; color: #713f12; }}
-      .pill-crit {{ background: #fee2e2; color: #7f1d1d; }}
-      .pill-info {{ background: #e0edfb; color: #11386b; }}
+      .pill-good {{ background: var(--pill-good-bg); color: var(--pill-good-fg); }}
+      .pill-warn {{ background: var(--pill-warn-bg); color: var(--pill-warn-fg); }}
+      .pill-crit {{ background: var(--pill-crit-bg); color: var(--pill-crit-fg); }}
+      .pill-info {{ background: var(--pill-info-bg); color: var(--pill-info-fg); }}
 
-      .note {{ background: {UI['slate_bg']}; border-left: 3px solid {UI['slate_border']};
+      .note {{ background: var(--app-bg); border-left: 3px solid var(--app-border);
                padding: 0.75rem 1rem; border-radius: 0 8px 8px 0;
-               font-size: 0.86rem; color: {UI['slate_text_2']}; line-height: 1.6; }}
-      .src {{ font-size: 0.78rem; color: {UI['slate_text_3']}; font-style: italic; }}
+               font-size: 0.86rem; color: var(--app-text-2); line-height: 1.6; }}
+      .src {{ font-size: 0.78rem; color: var(--app-text-3); font-style: italic; }}
 
       footer, #MainMenu {{ visibility: hidden; }}
       [data-testid="stSidebarNav"] {{ padding-top: 0.5rem; }}
