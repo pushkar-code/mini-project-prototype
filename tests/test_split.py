@@ -20,20 +20,32 @@ from ml.data import (class_distribution, make_splits, verify_no_leakage)
 REAL_COUNTS = {"akiec": 327, "bcc": 514, "bkl": 1099, "df": 115,
                "mel": 1113, "nv": 6705, "vasc": 142}
 
+# The true images-per-lesion distribution, read off the real HAM10000
+# metadata: 7,470 lesions for 10,015 images. 5,514 lesions were photographed
+# once, 1,423 twice, 490 three times, and a handful up to six.
+# These proportions decide how badly a naive split leaks, so the synthetic
+# fixture reproduces them rather than guessing.
+LESION_MULTIPLICITY = {1: 5514, 2: 1423, 3: 490, 4: 34, 5: 5, 6: 4}
+
 
 def synthetic_metadata(seed: int = 0) -> pd.DataFrame:
-    """Metadata with the real class counts and realistic lesion multiplicity."""
+    """Metadata with HAM10000's real class counts AND its real lesion
+    multiplicity, so leakage measurements here match the real dataset."""
     rng = np.random.default_rng(seed)
-    rows, lesion_n = [], 0
+
+    # Build the pool of lesion sizes and shuffle it.
+    sizes = np.array([k for k, n in LESION_MULTIPLICITY.items() for _ in range(n)])
+    rng.shuffle(sizes)
+
+    rows, lesion_n, cursor = [], 0, 0
     for cls, n_images in REAL_COUNTS.items():
         produced = 0
         while produced < n_images:
-            # ~75% of lesions have 1 image, the rest have 2-6 (as in HAM10000)
-            k = 1 if rng.random() < 0.75 else int(rng.integers(2, 7))
-            k = min(k, n_images - produced)
+            k = min(int(sizes[cursor % len(sizes)]), n_images - produced)
+            cursor += 1
             lid = f"HAM_{lesion_n:07d}"
             lesion_n += 1
-            for j in range(k):
+            for _ in range(k):
                 rows.append({"lesion_id": lid,
                              "image_id": f"ISIC_{len(rows):07d}",
                              "dx": cls})
@@ -45,22 +57,36 @@ def test_no_lesion_spans_two_splits():
     df = make_splits(synthetic_metadata())
     report = verify_no_leakage(df)          # raises on leakage
     assert report["leakage_free"]
-    print(f"  lesions={report['n_lesions']}  images={report['n_images']}")
+    # The fixture should also land close to HAM10000's real shape.
+    assert report["n_images"] == 10015
+    assert 7200 < report["n_lesions"] < 7700, report["n_lesions"]
+    print(f"  lesions={report['n_lesions']} (real HAM10000: 7470)  "
+          f"images={report['n_images']} (real: 10015)")
 
 
 def test_naive_image_split_would_leak():
-    """Demonstrates the problem the lesion split exists to solve."""
+    """Demonstrates the problem the lesion split exists to solve.
+
+    Measured on the real HAM10000 metadata, a naive image-level split places
+    about 24% of images in lesions that straddle two splits. This fixture
+    reproduces that figure; the live measurement is in the Colab notebook.
+    """
     df = synthetic_metadata()
-    rng = np.random.default_rng(0)
-    df = df.copy()
-    df["split"] = rng.choice(["train", "val", "test"], size=len(df),
-                             p=[0.7, 0.1, 0.2])
-    spans = df.groupby("lesion_id")["split"].nunique()
-    n_leaked = int((spans > 1).sum())
-    assert n_leaked > 0, "expected a naive image-level split to leak"
-    leaked_imgs = int(df[df["lesion_id"].isin(spans[spans > 1].index)].shape[0])
-    print(f"  naive split leaks {n_leaked} lesions "
-          f"({leaked_imgs} images, {100*leaked_imgs/len(df):.1f}% of data)")
+    pcts = []
+    for seed in range(10):
+        rng = np.random.default_rng(seed)
+        d = df.copy()
+        d["split"] = rng.choice(["train", "val", "test"], size=len(d),
+                                p=[0.7, 0.1, 0.2])
+        spans = d.groupby("lesion_id")["split"].nunique()
+        leaked = d[d["lesion_id"].isin(spans[spans > 1].index)]
+        pcts.append(100 * len(leaked) / len(d))
+
+    mean_pct = float(np.mean(pcts))
+    assert mean_pct > 15, "expected a naive image-level split to leak heavily"
+    print(f"  naive image-level split leaks {mean_pct:.1f}% of images "
+          f"(10 seeds, range {min(pcts):.1f}–{max(pcts):.1f}%)")
+    print(f"  our lesion-level split leaks 0.0%")
 
 
 def test_split_proportions_are_close_to_target():

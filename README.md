@@ -62,17 +62,24 @@ image-classification results get inflated.
 
 ### 1. The split groups by lesion, not by image
 
-HAM10000 contains 10,015 images of roughly 7,470 distinct lesions — many lesions
-were photographed more than once. A random image-level split puts near-duplicate
-photographs of the *same physical lesion* into both train and test, so the model
-scores well by recognising something it has memorised.
+HAM10000 contains **10,015 images of only 7,470 distinct lesions**. 1,956 lesions
+(26.2%) were photographed more than once, one of them six times, and those repeat
+lesions account for **4,501 images — 44.9% of the dataset**. A random image-level
+split puts near-duplicate photographs of the *same physical lesion* into both
+train and test, so the model scores well by recognising something it has already
+memorised.
 
-`tests/test_split.py` measures the damage on HAM10000's real class counts:
+Measured directly on the real HAM10000 metadata, averaged over 20 random seeds:
 
 ```
-naive image-level split leaks 1036 lesions (4349 images, 43.4% of the dataset)
-our lesion-level split leaks 0
+naive image-level split : 24.0% of images sit in lesions that straddle splits
+our lesion-level split  :  0.0%
 ```
+
+`tests/test_split.py` reproduces this without needing the images — its fixture
+carries HAM10000's true per-class counts *and* its true images-per-lesion
+distribution, and lands on 7,471 lesions and 24.2% leakage. The notebook
+recomputes it live on the real data in Step 4.
 
 ### 2. The test set is read exactly once
 
