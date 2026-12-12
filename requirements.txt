@@ -1,3 +1,18 @@
-flask>=3.0.0
-numpy>=1.24.0
+# ── Core ML (training + inference) ───────────────────────────────────────
+torch>=2.2.0
+torchvision>=0.17.0
+numpy>=1.26.0
+pandas>=2.1.0
+scikit-learn>=1.4.0
 pillow>=10.0.0
+tqdm>=4.66.0
+
+# ── Evaluation figures ───────────────────────────────────────────────────
+matplotlib>=3.8.0
+
+# ── Streamlit application ────────────────────────────────────────────────
+streamlit>=1.31.0
+plotly>=5.18.0
+
+# ── Original Flask prototype (kept so it still runs) ─────────────────────
+flask>=3.0.0

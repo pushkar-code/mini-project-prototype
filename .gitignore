@@ -1,2 +1,33 @@
+# ── Python ───────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# ── Dataset: never commit. ~3.6 GB, redownloaded from Kaggle. ────────────
+data/
+*.npy
+*.npy.meta.json
+
+# ── Trained weights: produced by the Colab notebook, delivered as a ──────
+#    results bundle. Too large and too regenerable for git.
+models/*.pt
+models/*.pth
+
+# ── Large intermediate arrays (per-model probability dumps) ──────────────
+experiments/*.npz
+
+# ── Kept IN git on purpose, because the report and the dashboard need ────
+#    them and they are small:
+#      experiments/results.json
+#      experiments/comparison.csv
+#      experiments/benchmarks.json
+#      experiments/splits.csv
+#      experiments/history_*.json
+#      experiments/graphs/*.png
+
+# ── OS / editor ──────────────────────────────────────────────────────────
+.DS_Store
 .vercel
-__pycache__
+.ipynb_checkpoints/
