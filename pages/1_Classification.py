@@ -23,7 +23,7 @@ setup_page("Classification", "🔬")
 sidebar_status()
 
 page_header(
-    "Skin Lesion Classification",
+    "Classify a Lesion Image",
     "Upload a dermoscopic image. The trained model returns a probability for "
     "each of the seven HAM10000 categories.",
 )

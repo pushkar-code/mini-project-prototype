@@ -1,8 +1,9 @@
-# Skin Lesion Classification on HAM10000
+# Pre-Trained Models for Classification of Skin Lesion Images
 
-Seven-class classification of dermoscopic skin-lesion images using transfer
-learning, with a Streamlit application for demonstration and a research
-comparison against published HAM10000 benchmarks.
+Fine-tuning ImageNet-pretrained convolutional networks on HAM10000 to classify
+dermoscopic images into seven diagnostic categories, with a Streamlit
+application for demonstration and a research comparison against published
+HAM10000 benchmarks.
 
 **BMSCE · CSE · 5th-semester mini-project**
 

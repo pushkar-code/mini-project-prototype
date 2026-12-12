@@ -21,13 +21,14 @@ from ml.config import (CLASS_NAMES, CLASS_SHORT, CLASSES, MALIGNANT, MODELS_DIR,
                        PRECANCEROUS, RESULTS_JSON)
 from ml.palette import INK, INK_SECOND, SERIES, STATUS, UI
 
-APP_TITLE = "Skin Lesion Classification"
+APP_TITLE = "Pre-Trained Models for Classification of Skin Lesion Images"
+APP_TITLE_SHORT = "Pre-Trained Models · Skin Lesions"      # the full title is too long for a browser tab
 APP_CAPTION = "HAM10000 · seven classes · BMSCE CSE mini-project"
 
 
 # ── Page setup ───────────────────────────────────────────────────────────
 def setup_page(title: str, icon: str = "🔬") -> None:
-    st.set_page_config(page_title=f"{title} · {APP_TITLE}", page_icon=icon,
+    st.set_page_config(page_title=f"{title} · {APP_TITLE_SHORT}", page_icon=icon,
                        layout="wide", initial_sidebar_state="expanded")
     _inject_css()
 

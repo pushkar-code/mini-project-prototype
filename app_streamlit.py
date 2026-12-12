@@ -1,5 +1,5 @@
 """
-Skin Lesion Classification — Streamlit application (home page).
+Pre-Trained Models for Classification of Skin Lesion Images — Streamlit application (home page).
 
 Run with:   streamlit run app_streamlit.py
 
@@ -23,8 +23,8 @@ sidebar_status()
 
 page_header(
     APP_TITLE,
-    "Seven-class classification of dermoscopic skin-lesion images, trained on "
-    "HAM10000 with transfer learning. " + APP_CAPTION,
+    "Transfer learning with ImageNet-pretrained CNNs, fine-tuned on HAM10000 to "
+    "classify dermoscopic images into seven diagnostic categories. " + APP_CAPTION,
 )
 
 status = pipeline_status()

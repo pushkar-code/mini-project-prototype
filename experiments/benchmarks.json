@@ -36,7 +36,7 @@
         "Paper states a 60/20/20 split but Table 1 lists 7210/1803/1002, which is 72/18/10.",
         "Table 9 reports accuracy 0.6892 +/- 0.0201 over five runs, which does not reconcile with the 0.81-0.84 headline figures."
       ],
-      "why_chosen": "Primary benchmark. Same dataset, same seven-class task, overlapping backbones (EfficientNetB0, DenseNet121), an ensemble-fusion contribution directly comparable to ours, and plausible accuracies. Also from the Dept. of CSE, B.M.S. College of Engineering."
+      "why_chosen": "Primary benchmark. Same dataset, same seven-class task, overlapping backbones (EfficientNetB0, DenseNet121), an ensemble-fusion contribution directly comparable to ours, and plausible accuracies. It is also from the Dept. of CSE, B.M.S. College of Engineering, and this project's title deliberately echoes it: the work here re-examines that approach under a stricter, lesion-grouped evaluation protocol and asks whether the fusion step can be improved. The comparison is therefore the point of the project, not an afterthought."
     },
     {
       "key": "thwin2024",

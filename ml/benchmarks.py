@@ -62,7 +62,11 @@ PAPERS: list[dict] = [
             "Primary benchmark. Same dataset, same seven-class task, overlapping "
             "backbones (EfficientNetB0, DenseNet121), an ensemble-fusion "
             "contribution directly comparable to ours, and plausible accuracies. "
-            "Also from the Dept. of CSE, B.M.S. College of Engineering."
+            "It is also from the Dept. of CSE, B.M.S. College of Engineering, and "
+            "this project's title deliberately echoes it: the work here re-examines "
+            "that approach under a stricter, lesion-grouped evaluation protocol and "
+            "asks whether the fusion step can be improved. The comparison is "
+            "therefore the point of the project, not an afterthought."
         ),
     },
     {
