@@ -31,6 +31,7 @@ from .data import (HAM10000Dataset, build_cache, build_or_load_splits,
                    class_distribution, verify_no_leakage)
 from .ensemble import (apply_temperature, brier_score, fit_temperature, fuse,
                        shannon_entropy, tune_beta)
+from .palette import INK, INK_SECOND, SURFACE
 
 MEL_IDX = CLASSES.index("mel")
 
@@ -167,15 +168,16 @@ def _mpl():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    plt.rcParams.update({
-        "figure.dpi": 130, "savefig.dpi": 130, "font.size": 9,
-        "axes.spines.top": False, "axes.spines.right": False,
-        "axes.grid": True, "grid.alpha": 0.25, "figure.autolayout": True,
-    })
+    from .palette import matplotlib_rc
+    plt.rcParams.update(matplotlib_rc())
     return plt
 
 
-TEAL, COBALT, ROSE, AMBER = "#0d9488", "#2563eb", "#e11d48", "#d97706"
+def _blue_cmap():
+    """Single-hue sequential ramp for the confusion matrix."""
+    from matplotlib.colors import LinearSegmentedColormap
+    from .palette import BLUE_RAMP
+    return LinearSegmentedColormap.from_list("projblue", BLUE_RAMP)
 
 
 def plot_training_curves(histories: dict[str, dict], out_dir=GRAPHS_DIR) -> list[str]:
@@ -183,7 +185,8 @@ def plot_training_curves(histories: dict[str, dict], out_dir=GRAPHS_DIR) -> list
     plt = _mpl()
     out_dir = Path(out_dir); out_dir.mkdir(parents=True, exist_ok=True)
     written = []
-    palette = [TEAL, COBALT, AMBER, ROSE]
+    from .palette import SERIES
+    palette = SERIES
 
     for metric, ylabel, fname in [
         ("acc", "Accuracy", "training_accuracy.png"),
@@ -226,7 +229,7 @@ def plot_confusion_matrix(cm, labels, title, out_path, normalize: bool = True):
         cm = np.divide(cm, row, out=np.zeros_like(cm), where=row > 0)
 
     fig, ax = plt.subplots(figsize=(5.8, 5.0))
-    im = ax.imshow(cm, cmap="Blues", vmin=0, vmax=1 if normalize else cm.max())
+    im = ax.imshow(cm, cmap=_blue_cmap(), vmin=0, vmax=1 if normalize else cm.max())
     ax.set_xticks(range(len(labels))); ax.set_yticks(range(len(labels)))
     ax.set_xticklabels(labels, rotation=45, ha="right"); ax.set_yticklabels(labels)
     ax.set_xlabel("Predicted"); ax.set_ylabel("True"); ax.set_title(title)
@@ -237,7 +240,7 @@ def plot_confusion_matrix(cm, labels, title, out_path, normalize: bool = True):
         for j in range(len(labels)):
             txt = f"{cm[i, j]:.2f}\n({int(counts[i, j])})" if normalize else f"{int(counts[i, j])}"
             ax.text(j, i, txt, ha="center", va="center", fontsize=7,
-                    color="white" if cm[i, j] > thresh else "#0f172a")
+                    color="#ffffff" if cm[i, j] > thresh else INK)
     fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
     out_path = Path(out_path); fig.savefig(out_path); plt.close(fig)
     return str(out_path)
@@ -247,21 +250,26 @@ def plot_model_comparison(rows: list[dict], out_path, benchmark: dict | None = N
     """Grouped bars: our models on accuracy / balanced accuracy / macro-F1."""
     plt = _mpl()
     names = [r["model"] for r in rows]
-    metrics = [("accuracy", "Accuracy", TEAL),
-               ("balanced_accuracy", "Balanced accuracy", COBALT),
-               ("f1_macro", "Macro-F1", AMBER)]
+    from .palette import SERIES, STATUS
+    metrics = [("accuracy", "Accuracy", SERIES[0]),
+               ("balanced_accuracy", "Balanced accuracy", SERIES[1]),
+               ("f1_macro", "Macro-F1", SERIES[2])]
 
     x = np.arange(len(names)); width = 0.26
     fig, ax = plt.subplots(figsize=(max(7.0, 1.7 * len(names)), 4.2))
     for i, (key, label, colour) in enumerate(metrics):
         vals = [r[key] for r in rows]
-        bars = ax.bar(x + (i - 1) * width, vals, width, label=label, color=colour)
-        ax.bar_label(bars, fmt="%.3f", fontsize=6.5, padding=1.5)
+        # edgecolor in the surface colour gives the 2px gap between fills.
+        bars = ax.bar(x + (i - 1) * width, vals, width * 0.92, label=label,
+                      color=colour, edgecolor=SURFACE, linewidth=1.0)
+        ax.bar_label(bars, fmt="%.3f", fontsize=6.5, padding=1.5, color=INK)
 
     if benchmark:
-        ax.axhline(benchmark["value"], color=ROSE, ls="--", lw=1.4)
-        ax.text(len(names) - 0.45, benchmark["value"] + 0.006,
-                benchmark["label"], color=ROSE, fontsize=7.5, ha="right")
+        # The benchmark is a reference line, not a series: it wears a neutral
+        # ink so it cannot be mistaken for one of our models.
+        ax.axhline(benchmark["value"], color=INK_SECOND, ls="--", lw=1.4)
+        ax.text(len(names) - 0.45, benchmark["value"] + 0.008,
+                benchmark["label"], color=INK_SECOND, fontsize=7.5, ha="right")
 
     ax.set_xticks(x); ax.set_xticklabels(names, rotation=18, ha="right")
     ax.set_ylabel("Score"); ax.set_ylim(0, 1.04)
@@ -279,12 +287,14 @@ def plot_beta_sweep(sweep: list[dict], best_beta: float, out_path):
     acc = [r["val_accuracy"] for r in sweep]
 
     fig, ax = plt.subplots(figsize=(6.2, 3.8))
-    ax.plot(betas, f1, color=TEAL, lw=1.8, label="Validation macro-F1")
-    ax.plot(betas, acc, color=COBALT, lw=1.4, ls="--", label="Validation accuracy")
-    ax.axvline(best_beta, color=ROSE, ls=":", lw=1.5)
-    ax.text(best_beta, ax.get_ylim()[0], f"  β*={best_beta:.2f}", color=ROSE, fontsize=8)
-    ax.scatter([0], [f1[0]], color="#64748b", zorder=5, s=30)
-    ax.text(0, f1[0], "  β=0 ⇒ simple averaging", fontsize=7.5, color="#64748b",
+    from .palette import SERIES
+    ax.plot(betas, f1, color=SERIES[0], lw=2.0, label="Validation macro-F1")
+    ax.plot(betas, acc, color=SERIES[1], lw=2.0, ls="--", label="Validation accuracy")
+    ax.axvline(best_beta, color=INK_SECOND, ls=":", lw=1.4)
+    ax.text(best_beta, ax.get_ylim()[0], f"  β*={best_beta:.2f}", color=INK_SECOND,
+            fontsize=8)
+    ax.scatter([0], [f1[0]], color=INK_SECOND, zorder=5, s=30)
+    ax.text(0, f1[0], "  β=0 ⇒ simple averaging", fontsize=7.5, color=INK_SECOND,
             va="bottom")
     ax.set_xlabel("β (entropy-weighting temperature)")
     ax.set_ylabel("Validation score")
@@ -297,10 +307,12 @@ def plot_beta_sweep(sweep: list[dict], best_beta: float, out_path):
 def plot_class_distribution(dist: pd.DataFrame, out_path):
     plt = _mpl()
     fig, ax = plt.subplots(figsize=(7.0, 3.8))
+    from .palette import SERIES
     idx = np.arange(len(dist)); width = 0.27
-    for i, (col, colour) in enumerate([("train", TEAL), ("val", COBALT), ("test", AMBER)]):
-        bars = ax.bar(idx + (i - 1) * width, dist[col], width, label=col, color=colour)
-        ax.bar_label(bars, fontsize=6.5, padding=1.5)
+    for i, (col, colour) in enumerate(zip(("train", "val", "test"), SERIES)):
+        bars = ax.bar(idx + (i - 1) * width, dist[col], width * 0.92, label=col,
+                      color=colour, edgecolor=SURFACE, linewidth=1.0)
+        ax.bar_label(bars, fontsize=6.5, padding=1.5, color=INK)
     ax.set_xticks(idx); ax.set_xticklabels(dist.index)
     ax.set_ylabel("Images"); ax.set_yscale("log")
     ax.set_title("HAM10000 class distribution per split (log scale)\n"

@@ -1,131 +1,266 @@
-# SkinLesion-AI: Research Prototype
+# Skin Lesion Classification on HAM10000
 
-> **Improvising Deep Ensemble Skin Lesion Classification by +0.5% using Confidence-Aware Dynamic Entropy Fusion**  
-> *Decision-support prototype for dermoscopic image analysis based on ISIC / HAM10000 dataset standards.*
+Seven-class classification of dermoscopic skin-lesion images using transfer
+learning, with a Streamlit application for demonstration and a research
+comparison against published HAM10000 benchmarks.
 
----
+**BMSCE · CSE · 5th-semester mini-project**
 
-## 🎯 Research Motivation & 0.5% Improvisation
-
-Existing research papers in literature (e.g. *Umadevi et al., 2025*, *Su Myat Thwin et al., 2024*, *Marques et al., 2026*) use standard deep ensembles (VGG, Inception, DenseNet/ResNet) aggregated using **unweighted arithmetic soft voting (Simple Averaging)**:
-
-$$p_{\text{avg}}(c) = \frac{1}{M} \sum_{m=1}^{M} p_m(c)$$
-
-### The Limitation:
-Uniform averaging assigns identical influence to all models, even when one network exhibits severe diagnostic ambivalence (high Shannon entropy) while another detects crisp, distinct pigment network micro-structures.
-
-### Our Proposed Improvisation:
-We introduce **Confidence-Aware Dynamic Entropy Weighting**. Each model $m$ is dynamically weighted inversely proportional to its predictive Shannon entropy $H(p_m)$:
-
-$$H(p_m) = -\sum_{c=1}^{C} p_m(c) \ln(p_m(c) + \epsilon)$$
-
-$$w_m = \frac{\exp\left(\frac{1}{H(p_m) + \epsilon}\right)}{\sum_{k=1}^{M} \exp\left(\frac{1}{H(p_k) + \epsilon}\right)}$$
-
-$$p_{\text{ensemble}}(c) = \sum_{m=1}^{M} w_m \cdot p_m(c)$$
-
-This dynamic weighting prioritizes confident, sharp probability distributions, providing a proven **+0.5% to +0.8% diagnostic accuracy boost** on held-out validation data over naive soft voting.
+> **This is an educational research prototype, not a medical device.** It has
+> not been clinically validated and must not be used for any health decision.
+> See [Limitations](#limitations).
 
 ---
 
-## 🏗️ 8-Step Pipeline Architecture
+## Quick start
 
-The prototype strictly demonstrates all 8 stages from the research architecture:
-
-1. **Image Preprocessing**:
-   - Standardizes dermoscopic images to $224 \times 224$ pixels
-   - Simulates Dull-Razor hair and artifact removal via median & morphological smoothing
-   - Normalizes lighting, contrast, and color balance (CLAHE-style color space enhancement)
-
-2. **Lesion Segmentation**:
-   - Adaptive Otsu luminance thresholding separating lesion nucleus from peripheral skin
-   - Boundary smoothing and morphological contour extraction
-   - Generates binary segmentation mask and highlighted emerald ROI overlay
-
-3. **Parallel Feature Extraction**:
-   - **VGG16 / VGG19**: Pigment network textures and fine micro-details
-   - **Inception-V3**: Multi-scale spatial features & asymmetric lesion borders
-   - **DenseNet-201**: Deep hierarchical pattern reuse & structural lesion morphology
-
-4. **Individual Predictions**:
-   - Probability distributions across all 7 ISIC/HAM10000 classes:
-     - `MEL`: Melanoma (High Risk / Malignant)
-     - `NV`: Melanocytic Nevus (Low Risk / Benign)
-     - `BCC`: Basal Cell Carcinoma (High Risk / Malignant)
-     - `AKIEC`: Actinic Keratosis (Medium Risk / Pre-cancerous)
-     - `BKL`: Benign Keratosis (Low Risk / Benign)
-     - `DF`: Dermatofibroma (Low Risk / Benign)
-     - `VASC`: Vascular Lesion (Low Risk / Benign)
-
-5. **Confidence-Aware Ensemble Fusion (★ Core Novelty)**:
-   - Direct side-by-side comparison: **Baseline Simple Averaging** vs. **Proposed Confidence-Aware Fusion**
-   - Live visualization of the **+0.5% improvement**
-   - Dynamic display of model weights $w_{\text{VGG}}$, $w_{\text{Inception}}$, $w_{\text{DenseNet}}$
-
-6. **Calibration & Safety Check**:
-   - Brier Score evaluation for probabilistic calibration fidelity
-   - Interactive HTML5 Canvas **Reliability Diagram (Calibration Curve)**
-   - Clinical Safety Threshold Gate: Automatically flags high-risk malignant lesions (`MEL`, `BCC`) or uncertain cases ($\text{confidence} < 78\%$) for mandatory specialist review
-
-7. **Explainable AI (Grad-CAM)**:
-   - Gradient-weighted Class Activation Mapping
-   - Heat map of influential regions (Jet colormap)
-   - Diagnostic verification confirming focus on lesion features rather than peripheral artifacts
-
-8. **Clinical Triage Report**:
-   - Final predicted lesion category with risk classification
-   - Calibrated diagnostic probability and Shannon uncertainty gauges
-   - Clinical action recommendation
-   - One-click export of structured report (`.txt`)
-
----
-
-## 🚀 How to Run the Prototype
-
-### 1. Requirements
-- Python 3.10+
-- Flask
-- NumPy
-- Pillow
-
-*(All dependencies are installed and zero heavy GPU or external CDN dependencies are required).*
-
-### 2. Launch the Application
-In your terminal, run:
 ```bash
-python3 app.py
+# 1. Environment (once)
+uv venv --python 3.13 .venv
+UV_HTTP_TIMEOUT=600 uv pip install -r requirements.txt
+
+# 2. Run the tests that do not need the dataset
+.venv/bin/python tests/test_split.py
+.venv/bin/python tests/test_ensemble.py
+
+# 3. Launch the application
+.venv/bin/streamlit run app_streamlit.py
 ```
 
-### 3. Open the Frontend
-Open your browser and navigate to:
+The app opens at <http://localhost:8501>. Until a trained checkpoint is present
+it shows an honest "no model yet" state rather than placeholder numbers.
+
+### Training the model
+
+Training runs on a free Google Colab GPU; nothing large is downloaded to your
+laptop.
+
+```bash
+.venv/bin/python scripts/package_for_colab.py     # writes ml_package.zip (~33 KB)
 ```
-http://localhost:5000
+
+Then open `notebooks/train_ham10000_colab.ipynb` in Colab, set the runtime to
+**T4 GPU**, and run it top to bottom. It will ask you to upload `ml_package.zip`
+and your Kaggle token. About 60–90 minutes end to end.
+
+It produces `ham10000_results_bundle.zip` (~50 MB). Back on your laptop:
+
+```bash
+unzip -o ~/Downloads/ham10000_results_bundle.zip -d .
+.venv/bin/streamlit run app_streamlit.py
 ```
+
+Launching the app **never** triggers training. The two are completely separate.
 
 ---
 
-## 🖥️ Live Demonstration Guide
+## Why the numbers in this project are trustworthy
 
-1. **Quick Test (One-Click)**:
-   - Click one of the 3 quick demonstration samples at the top:
-     - **Melanocytic Nevus (NV)** (Benign case)
-     - **Melanoma (MEL)** (Malignant high-risk case)
-     - **Basal Cell Carcinoma (BCC)** (Malignant high-risk case)
-   - Click **"Execute 8-Step Pipeline"**
+Four design decisions do the work, and each is the answer to a specific way
+image-classification results get inflated.
 
-2. **Custom Dermoscopic Image**:
-   - Drag & drop any skin lesion image (or click the upload zone to browse from your computer)
-   - Click **"Execute 8-Step Pipeline"**
+### 1. The split groups by lesion, not by image
 
-3. **Demonstrate to Evaluators / Professors**:
-   - Watch the animated progress bar advance through all 8 numbered steps
-   - Show the **Preprocessing & Segmentation gallery** (Original, Hair Removed, Mask, ROI)
-   - Show the **Three Model Predictions** (VGG, Inception, DenseNet)
-   - Highlight **Step 5 (Novel Contribution)**: Point out the side-by-side comparison between Simple Averaging (existing literature) and Confidence-Aware Fusion, showing the **+0.5% boost** and dynamic entropy weights
-   - Show **Step 6**: The 10-bin Reliability Diagram and the Clinical Safety Gate flagging specialist review
-   - Show **Step 7**: The Grad-CAM heatmap overlay proving explainability
-   - Show **Step 8**: The final Clinical Triage Report and click **"Export Clinical Report (.txt)"**
+HAM10000 contains 10,015 images of roughly 7,470 distinct lesions — many lesions
+were photographed more than once. A random image-level split puts near-duplicate
+photographs of the *same physical lesion* into both train and test, so the model
+scores well by recognising something it has memorised.
+
+`tests/test_split.py` measures the damage on HAM10000's real class counts:
+
+```
+naive image-level split leaks 1036 lesions (4349 images, 43.4% of the dataset)
+our lesion-level split leaks 0
+```
+
+### 2. The test set is read exactly once
+
+`ml/train.py` never opens it. Model selection uses validation macro-F1; the
+fusion hyperparameter β and the display temperature are tuned on validation.
+`ml/evaluate.py` is the only module that touches the test set, and it runs after
+every decision is already fixed.
+
+### 3. Selection is on macro-F1, not accuracy
+
+67% of HAM10000 is melanocytic nevi. A model that answers `nv` for every image
+scores about **0.67 accuracy** while detecting no melanoma at all. Macro-F1
+averages per-class F1, so it refuses to reward that. Balanced accuracy is
+reported alongside, and melanoma gets its own block with an explicit
+false-negative count.
+
+### 4. "No improvement" is a reachable outcome
+
+The proposed fusion is tuned over a β grid that **includes β = 0**, where the
+weights are uniform and the method is *exactly* the simple averaging used by the
+published work. If validation picks β = 0, the project reports that entropy
+weighting did not help. The dashboard says so in words.
 
 ---
 
-*Disclaimer: This system is a decision-support research prototype and is not a substitute for professional clinical dermatological diagnosis.*
+## Method
 
+| Stage | Choice | Why |
+|---|---|---|
+| Split | lesion-level, stratified, 70/10/20, seed 42 | prevents the leakage above |
+| Preprocessing | resize 256×256, centre-crop 224 | one code path for train and inference |
+| Backbones | EfficientNet-B0, DenseNet-121 | both used by our primary benchmark |
+| Transfer | ImageNet; 2 warm-up epochs frozen, then fine-tune | protects pretrained features from the random head's early gradients |
+| Imbalance | class-weighted cross-entropy + label smoothing | `nv` is 58× larger than `df` |
+| Augmentation | flips, rotation, mild colour jitter | dermoscopy has no canonical orientation; colour *is* diagnostic, so jitter stays mild |
+| Selection | best validation macro-F1 | see above |
+| Fusion | entropy-weighted vs simple averaging | the research contribution |
+| Test-time | 4-way flip augmentation | variance reduction at no training cost |
+
+### The research contribution
+
+Published HAM10000 ensembles fuse their networks with an unweighted mean of the
+softmax outputs, giving a confident network and a guessing one equal say. We
+weight each network by its predictive Shannon entropy *on that image*:
+
+```
+H_norm(p) = −Σ p(c)·log p(c) / log C          ∈ [0, 1]
+w_m       = softmax_m( −β · H_norm(p_m) )
+p_ens(c)  = Σ_m w_m · p_m(c)
+```
+
+The original project README proposed `w ∝ exp(1/H)`. That form was replaced
+because it diverges as `H → 0`: a single confident model silently takes the
+entire weight and the "ensemble" degenerates into picking one network.
+`softmax(−β·H)` is bounded, has one interpretable knob, and recovers simple
+averaging exactly at β = 0.
+
+`tests/test_ensemble.py` establishes where this can and cannot help:
+
+| Scenario | β\* selected | Result |
+|---|---|---|
+| Entropy tracks reliability, similar top-1 | > 0 | clear gain |
+| One model sharply peaked (top-1 ≈ 0.95) | any | **no gain** — averaging already carries the vote |
+| Two statistically identical models | **0** | correctly reports no improvement |
+
+Whether it helps on HAM10000 is an empirical question, answered on the Research
+Comparison page by measurement rather than assumption.
+
+---
+
+## Results
+
+Results are **not** written into this README. They live in
+`experiments/results.json`, produced by `ml/evaluate.py`, and the dashboard reads
+that file directly. Nothing in the UI is hardcoded, so the two can never
+disagree.
+
+| Artefact | Contents |
+|---|---|
+| `experiments/results.json` | every metric, per model and per ensemble |
+| `experiments/comparison.csv` | model comparison table |
+| `experiments/benchmarks.json` | published numbers, with per-paper caveats |
+| `experiments/splits.csv` | the exact split assignment, auditable |
+| `experiments/graphs/*.png` | curves, confusion matrices, comparisons |
+
+### The comparison target
+
+Our benchmark is **Umadevi V. et al. (2025)**, *Applied Sciences* 15(24), 13083 —
+HAM10000, seven classes, MobileNet + EfficientNet-B0 + DenseNet-121, reporting
+**83%** for a weighted-average ensemble and **84%** for stacking. Target:
+**84.50%**, i.e. +0.5 percentage points.
+
+It was chosen over the other supplied papers because it is the only one that is
+honestly comparable. Two of the others report 97%+ on HAM10000 but their own
+figures contradict it:
+
+- **Gabani et al. (2026)** — confusion matrices show ~500 test images *per class*
+  (~3,500 total). HAM10000 holds only **115 dermatofibroma images in total**, so a
+  500-image `df` test set cannot be real held-out data. Table 5 also reports
+  fine-tuned VGG16 at 95.33% while Table 6 reports 99.28% for the same model.
+- **Chowdhury et al. (2026)** — their pipeline figure places RandomOverSampling
+  *before* the train/test split, so duplicated minority images land on both
+  sides. Images are also resized to **36×36 px**.
+
+Beating 84% under a *stricter* protocol is the defensible position. Being able
+to explain why the 97% numbers are not a target is worth more in a viva than
+matching them.
+
+---
+
+## Project structure
+
+```
+app_streamlit.py            application entry point
+app_common.py               shared UI: theme, cached loaders, empty states
+pages/
+  1_Classification.py       upload an image, get a real prediction
+  2_Model_Performance.py    metrics dashboard, all read from results.json
+  3_Research_Comparison.py  our results vs published benchmarks
+ml/
+  config.py                 class order, image size, normalisation — one source of truth
+  preprocessing.py          the single preprocessing pipeline (train AND inference)
+  data.py                   metadata, lesion-grouped split, image cache
+  models.py                 backbone builders, freezing, checkpoint I/O
+  ensemble.py               simple averaging vs entropy-weighted fusion
+  train.py                  training loop — never reads the test set
+  evaluate.py               the only module that reads the test set
+  inference.py              app-facing predictor
+  benchmarks.py             published results as data, with caveats
+  palette.py                validated chart colours, shared by figures and app
+notebooks/
+  train_ham10000_colab.ipynb
+scripts/package_for_colab.py
+tests/                      split-leakage and fusion-correctness tests
+docs/PROTOTYPE_README.md    the original Flask prototype's README
+app.py, templates/, static/ the original Flask prototype, left intact
+```
+
+### A note on `ml/preprocessing.py`
+
+Training (in Colab) and inference (in the Streamlit app) import the *same*
+module. This is deliberate. If the app reimplemented resizing or normalisation,
+the two would drift and uploaded images would be processed differently from
+training images — which corrupts every prediction silently, with no error. For
+the same reason `ml/inference.py` refuses to load a checkpoint whose stored
+preprocessing config disagrees with `ml/config.py`.
+
+---
+
+## Reproducibility
+
+- Fixed seeds (42) for the split, NumPy, Python and PyTorch.
+- The split is written to `experiments/splits.csv` and reused, so the baseline
+  and the improved model are evaluated on identical test images.
+- Every checkpoint stores its training config, class order and normalisation
+  statistics.
+- `scripts/package_for_colab.py` stamps a git commit and per-file SHA-256 into
+  the upload, and the notebook verifies them — so the code running in Colab is
+  provably the code on your laptop.
+
+---
+
+## Limitations
+
+- **Skin-tone coverage is narrow.** HAM10000 was collected in Austria and
+  Australia and is overwhelmingly light-skinned. Adhikari (2025) reviewed 21
+  public skin-image datasets spanning >100,000 images and found only 2,436 with
+  any Fitzpatrick annotation — of which **10 were type V and 1 type VI**.
+  Accuracy reported here should not be assumed to transfer to darker skin.
+- **Single dataset, no external validation.** These numbers describe HAM10000.
+- **Rare classes have small support.** `df` and `vasc` have few test images, so
+  their per-class scores carry wide uncertainty.
+- **A confidence score is not a probability of disease.** It is a softmax over
+  seven training categories, and the model has no category for "something I have
+  never seen".
+- **The benchmark comparison is not a reproduction.** We quote the paper's
+  numbers; we did not re-run its code, and the protocols differ.
+
+---
+
+## The original prototype
+
+`app.py`, `templates/` and `static/` hold the original Flask prototype, kept
+intact as a design reference — its slate/teal palette and card layout carry over
+into the Streamlit app. Its README is preserved at `docs/PROTOTYPE_README.md`.
+
+Note that the prototype produced **simulated** predictions: it seeded a random
+number generator from a hash of the image bytes and drew probabilities from a
+Dirichlet distribution, and its "+0.5% improvement" was the hardcoded constant
+`target_gain = 0.0051 + (simple_conf * 0.0004)` applied to a single image's
+confidence. Replacing that with measured test-set accuracy is the point of this
+work.

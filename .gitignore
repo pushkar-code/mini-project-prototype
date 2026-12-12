@@ -31,3 +31,6 @@ experiments/*.npz
 .DS_Store
 .vercel
 .ipynb_checkpoints/
+
+# Build artefact from scripts/package_for_colab.py
+ml_package.zip
