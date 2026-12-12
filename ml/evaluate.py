@@ -25,8 +25,8 @@ import pandas as pd
 
 from . import benchmarks as bench
 from .config import (CLASSES, CLASS_SHORT, COMPARISON_CSV, DATA_DIR, EXPERIMENTS_DIR,
-                     GRAPHS_DIR, MODELS_DIR, NUM_CLASSES, RESULTS_JSON, SPLIT_CSV,
-                     ensure_dirs)
+                     GRAPHS_DIR, MODELS_DIR, NUM_CLASSES, PROJECT_ROOT, RESULTS_JSON,
+                     SPLIT_CSV, ensure_dirs)
 from .data import (HAM10000Dataset, build_cache, build_or_load_splits,
                    class_distribution, verify_no_leakage)
 from .ensemble import (apply_temperature, brier_score, fit_temperature, fuse,
@@ -164,6 +164,24 @@ def predict_split(checkpoint_path, df, cache_path, split: str,
 
 
 # ── Figures ──────────────────────────────────────────────────────────────
+def _relative(path) -> str:
+    """Path relative to PROJECT_ROOT, as a forward-slash string.
+
+    Figure and checkpoint paths are written into results.json and read back
+    by the Streamlit app, which may run from a different machine than the
+    one that trained the model (Colab trains at /content/project; the app
+    runs from wherever the repo was cloned). An absolute path baked in at
+    training time would never resolve anywhere else, so every path recorded
+    here is relative to the project root instead.
+    """
+    path = Path(path).resolve()
+    try:
+        rel = path.relative_to(PROJECT_ROOT)
+    except ValueError:
+        rel = path          # outside the project root: keep as given
+    return rel.as_posix()
+
+
 def _mpl():
     import matplotlib
     matplotlib.use("Agg")
@@ -243,7 +261,7 @@ def plot_confusion_matrix(cm, labels, title, out_path, normalize: bool = True):
                     color="#ffffff" if cm[i, j] > thresh else INK)
     fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
     out_path = Path(out_path); fig.savefig(out_path); plt.close(fig)
-    return str(out_path)
+    return _relative(out_path)
 
 
 def plot_model_comparison(rows: list[dict], out_path, benchmark: dict | None = None):
@@ -276,7 +294,7 @@ def plot_model_comparison(rows: list[dict], out_path, benchmark: dict | None = N
     ax.set_title("Test-set performance — our experiments")
     ax.legend(fontsize=7.5, frameon=False, ncol=3)
     out_path = Path(out_path); fig.savefig(out_path); plt.close(fig)
-    return str(out_path)
+    return _relative(out_path)
 
 
 def plot_beta_sweep(sweep: list[dict], best_beta: float, out_path):
@@ -301,7 +319,7 @@ def plot_beta_sweep(sweep: list[dict], best_beta: float, out_path):
     ax.set_title("Fusion hyperparameter tuned on VALIDATION only")
     ax.legend(fontsize=7.5, frameon=False)
     out_path = Path(out_path); fig.savefig(out_path); plt.close(fig)
-    return str(out_path)
+    return _relative(out_path)
 
 
 def plot_class_distribution(dist: pd.DataFrame, out_path):
@@ -319,7 +337,7 @@ def plot_class_distribution(dist: pd.DataFrame, out_path):
                  "split at lesion level — no lesion spans two splits")
     ax.legend(fontsize=7.5, frameon=False)
     out_path = Path(out_path); fig.savefig(out_path); plt.close(fig)
-    return str(out_path)
+    return _relative(out_path)
 
 
 # ── Orchestration ────────────────────────────────────────────────────────
@@ -376,7 +394,7 @@ def run_full_evaluation(model_tags: list[str] | None = None,
 
         val_stack.append(vp); test_stack.append(tp); used.append(tag)
         m = compute_metrics(tp, tl)
-        m["checkpoint"] = str(ckpt)
+        m["checkpoint"] = _relative(ckpt)
         hist_path = experiments_dir / f"history_{tag}.json"
         if hist_path.exists():
             h = json.loads(hist_path.read_text())

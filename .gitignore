@@ -10,10 +10,12 @@ data/
 *.npy
 *.npy.meta.json
 
-# ── Trained weights: produced by the Colab notebook, delivered as a ──────
-#    results bundle. Too large and too regenerable for git.
-models/*.pt
-models/*.pth
+# ── Trained weights: TRACKED, not ignored.
+#    models/*.pt is small enough (~43 MB for both checkpoints) to commit
+#    directly, and the repo is meant to be clonable and immediately runnable
+#    (streamlit run app_streamlit.py) without a separate download step for
+#    teammates or a deployment target. If retraining produces a checkpoint
+#    you do NOT want tracked, add it here explicitly by name.
 
 # ── Large intermediate arrays (per-model probability dumps) ──────────────
 experiments/*.npz

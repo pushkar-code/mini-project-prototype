@@ -1,0 +1,1084 @@
+{
+  "generated_by": "ml/evaluate.py",
+  "protocol": {
+    "split": "lesion-level grouped, class-stratified, 70/10/20",
+    "split_seed": 42,
+    "leakage_check": {
+      "n_images": 10015,
+      "n_lesions": 7470,
+      "images_per_split": {
+        "train": 6982,
+        "test": 2019,
+        "val": 1014
+      },
+      "lesions_per_split": {
+        "test": 1493,
+        "train": 5230,
+        "val": 747
+      },
+      "leakage_free": true
+    },
+    "model_selection": "validation macro-F1",
+    "fusion_tuning": "validation only (beta grid includes 0 = simple averaging)",
+    "test_set_usage": "read once, in this script, after all decisions were made",
+    "test_time_augmentation": true
+  },
+  "class_distribution": {
+    "train": {
+      "akiec": 235,
+      "bcc": 351,
+      "bkl": 777,
+      "df": 83,
+      "mel": 775,
+      "nv": 4663,
+      "vasc": 98
+    },
+    "val": {
+      "akiec": 29,
+      "bcc": 60,
+      "bkl": 104,
+      "df": 14,
+      "mel": 111,
+      "nv": 677,
+      "vasc": 19
+    },
+    "test": {
+      "akiec": 63,
+      "bcc": 103,
+      "bkl": 218,
+      "df": 18,
+      "mel": 227,
+      "nv": 1365,
+      "vasc": 25
+    },
+    "total": {
+      "akiec": 327,
+      "bcc": 514,
+      "bkl": 1099,
+      "df": 115,
+      "mel": 1113,
+      "nv": 6705,
+      "vasc": 142
+    }
+  },
+  "single_models": {
+    "efficientnet_b0": {
+      "n_samples": 2019,
+      "accuracy": 0.7518573551263001,
+      "balanced_accuracy": 0.7756544926292147,
+      "cohen_kappa": 0.5864218908117058,
+      "precision_macro": 0.5774412200621505,
+      "recall_macro": 0.7756544926292147,
+      "f1_macro": 0.634502118961262,
+      "precision_weighted": 0.8266933826357246,
+      "recall_weighted": 0.7518573551263001,
+      "f1_weighted": 0.7726824310932305,
+      "roc_auc_macro_ovr": 0.937790343526664,
+      "roc_auc_weighted_ovr": 0.9415618733998976,
+      "brier_score": 0.4947198238923715,
+      "mean_predictive_entropy": 0.697313323713424,
+      "per_class": {
+        "akiec": {
+          "name": "Actinic keratosis",
+          "precision": 0.631578947368421,
+          "recall": 0.5714285714285714,
+          "f1": 0.6,
+          "support": 63,
+          "specificity": 0.9892638036809815,
+          "roc_auc": 0.84560327198364
+        },
+        "bcc": {
+          "name": "Basal cell carcinoma",
+          "precision": 0.6850393700787402,
+          "recall": 0.8446601941747572,
+          "f1": 0.7565217391304347,
+          "support": 103,
+          "specificity": 0.9791231732776617,
+          "roc_auc": 0.9736607414313802
+        },
+        "bkl": {
+          "name": "Benign keratosis",
+          "precision": 0.5692307692307692,
+          "recall": 0.6788990825688074,
+          "f1": 0.6192468619246861,
+          "support": 218,
+          "specificity": 0.937812326485286,
+          "roc_auc": 0.9199934796672592
+        },
+        "df": {
+          "name": "Dermatofibroma",
+          "precision": 0.29411764705882354,
+          "recall": 0.8333333333333334,
+          "f1": 0.43478260869565216,
+          "support": 18,
+          "specificity": 0.9820089955022488,
+          "roc_auc": 0.9753456605030819
+        },
+        "mel": {
+          "name": "Melanoma",
+          "precision": 0.4221105527638191,
+          "recall": 0.7400881057268722,
+          "f1": 0.5376,
+          "support": 227,
+          "specificity": 0.8716517857142857,
+          "roc_auc": 0.897663133259912
+        },
+        "nv": {
+          "name": "Melanocytic nevus",
+          "precision": 0.9683131407269339,
+          "recall": 0.7611721611721611,
+          "f1": 0.85233798195242,
+          "support": 1365,
+          "specificity": 0.9480122324159022,
+          "roc_auc": 0.9528077427159996
+        },
+        "vasc": {
+          "name": "Vascular lesion",
+          "precision": 0.4716981132075472,
+          "recall": 1.0,
+          "f1": 0.6410256410256411,
+          "support": 25,
+          "specificity": 0.9859578736208626,
+          "roc_auc": 0.999458375125376
+        }
+      },
+      "confusion_matrix": [
+        [
+          36,
+          11,
+          13,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          1,
+          87,
+          6,
+          4,
+          4,
+          0,
+          1
+        ],
+        [
+          9,
+          15,
+          148,
+          3,
+          31,
+          10,
+          2
+        ],
+        [
+          0,
+          2,
+          0,
+          15,
+          0,
+          1,
+          0
+        ],
+        [
+          7,
+          2,
+          21,
+          3,
+          168,
+          23,
+          3
+        ],
+        [
+          4,
+          10,
+          72,
+          26,
+          192,
+          1039,
+          22
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          25
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "akiec",
+        "bcc",
+        "bkl",
+        "df",
+        "mel",
+        "nv",
+        "vasc"
+      ],
+      "melanoma_focus": {
+        "support": 227,
+        "true_positives": 168,
+        "false_negatives": 59,
+        "false_positives": 230,
+        "sensitivity_recall": 0.7400881057268722,
+        "precision": 0.4221105527638191,
+        "missed_as": {
+          "akiec": 7,
+          "bcc": 2,
+          "bkl": 21,
+          "df": 3,
+          "nv": 23,
+          "vasc": 3
+        }
+      },
+      "classification_report_text": "              precision    recall  f1-score   support\n\n       akiec     0.6316    0.5714    0.6000        63\n         bcc     0.6850    0.8447    0.7565       103\n         bkl     0.5692    0.6789    0.6192       218\n          df     0.2941    0.8333    0.4348        18\n         mel     0.4221    0.7401    0.5376       227\n          nv     0.9683    0.7612    0.8523      1365\n        vasc     0.4717    1.0000    0.6410        25\n\n    accuracy                         0.7519      2019\n   macro avg     0.5774    0.7757    0.6345      2019\nweighted avg     0.8267    0.7519    0.7727      2019\n",
+      "checkpoint": "models/efficientnet_b0.pt",
+      "best_epoch": 16,
+      "best_val_macro_f1": 0.6984110857455617,
+      "train_minutes": 17.72,
+      "arch": "efficientnet_b0"
+    },
+    "densenet121": {
+      "n_samples": 2019,
+      "accuracy": 0.8053491827637445,
+      "balanced_accuracy": 0.8134617403561512,
+      "cohen_kappa": 0.657847666669829,
+      "precision_macro": 0.6300533797531147,
+      "recall_macro": 0.8134617403561512,
+      "f1_macro": 0.6967241479992211,
+      "precision_weighted": 0.8423231377838838,
+      "recall_weighted": 0.8053491827637445,
+      "f1_weighted": 0.8168209794173068,
+      "roc_auc_macro_ovr": 0.9453741795695766,
+      "roc_auc_weighted_ovr": 0.9468827369896556,
+      "brier_score": 0.4512940526995511,
+      "mean_predictive_entropy": 0.6779996814817081,
+      "per_class": {
+        "akiec": {
+          "name": "Actinic keratosis",
+          "precision": 0.5256410256410257,
+          "recall": 0.6507936507936508,
+          "f1": 0.5815602836879432,
+          "support": 63,
+          "specificity": 0.9810838445807771,
+          "roc_auc": 0.8602509169993832
+        },
+        "bcc": {
+          "name": "Basal cell carcinoma",
+          "precision": 0.7372881355932204,
+          "recall": 0.8446601941747572,
+          "f1": 0.7873303167420814,
+          "support": 103,
+          "specificity": 0.9838204592901879,
+          "roc_auc": 0.9804913148347083
+        },
+        "bkl": {
+          "name": "Benign keratosis",
+          "precision": 0.596,
+          "recall": 0.6834862385321101,
+          "f1": 0.6367521367521367,
+          "support": 218,
+          "specificity": 0.9439200444197668,
+          "roc_auc": 0.9191606090398301
+        },
+        "df": {
+          "name": "Dermatofibroma",
+          "precision": 0.425,
+          "recall": 0.9444444444444444,
+          "f1": 0.5862068965517241,
+          "support": 18,
+          "specificity": 0.9885057471264368,
+          "roc_auc": 0.9951135543339441
+        },
+        "mel": {
+          "name": "Melanoma",
+          "precision": 0.5369774919614148,
+          "recall": 0.73568281938326,
+          "f1": 0.620817843866171,
+          "support": 227,
+          "specificity": 0.9196428571428571,
+          "roc_auc": 0.9046053925424796
+        },
+        "nv": {
+          "name": "Melanocytic nevus",
+          "precision": 0.9644670050761421,
+          "recall": 0.8351648351648352,
+          "f1": 0.8951707891637221,
+          "support": 1365,
+          "specificity": 0.9357798165137615,
+          "roc_auc": 0.9581980710421079
+        },
+        "vasc": {
+          "name": "Vascular lesion",
+          "precision": 0.625,
+          "recall": 1.0,
+          "f1": 0.7692307692307693,
+          "support": 25,
+          "specificity": 0.9924774322968907,
+          "roc_auc": 0.9997993981945837
+        }
+      },
+      "confusion_matrix": [
+        [
+          41,
+          8,
+          12,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          7,
+          87,
+          2,
+          1,
+          6,
+          0,
+          0
+        ],
+        [
+          15,
+          12,
+          149,
+          3,
+          28,
+          11,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          17,
+          0,
+          0,
+          0
+        ],
+        [
+          4,
+          5,
+          14,
+          2,
+          167,
+          31,
+          4
+        ],
+        [
+          11,
+          6,
+          72,
+          17,
+          108,
+          1140,
+          11
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          25
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "akiec",
+        "bcc",
+        "bkl",
+        "df",
+        "mel",
+        "nv",
+        "vasc"
+      ],
+      "melanoma_focus": {
+        "support": 227,
+        "true_positives": 167,
+        "false_negatives": 60,
+        "false_positives": 144,
+        "sensitivity_recall": 0.73568281938326,
+        "precision": 0.5369774919614148,
+        "missed_as": {
+          "akiec": 4,
+          "bcc": 5,
+          "bkl": 14,
+          "df": 2,
+          "nv": 31,
+          "vasc": 4
+        }
+      },
+      "classification_report_text": "              precision    recall  f1-score   support\n\n       akiec     0.5256    0.6508    0.5816        63\n         bcc     0.7373    0.8447    0.7873       103\n         bkl     0.5960    0.6835    0.6368       218\n          df     0.4250    0.9444    0.5862        18\n         mel     0.5370    0.7357    0.6208       227\n          nv     0.9645    0.8352    0.8952      1365\n        vasc     0.6250    1.0000    0.7692        25\n\n    accuracy                         0.8053      2019\n   macro avg     0.6301    0.8135    0.6967      2019\nweighted avg     0.8423    0.8053    0.8168      2019\n",
+      "checkpoint": "models/densenet121.pt",
+      "best_epoch": 18,
+      "best_val_macro_f1": 0.6979242368330424,
+      "train_minutes": 20.04,
+      "arch": "densenet121"
+    }
+  },
+  "ensembles": {
+    "simple_average": {
+      "n_samples": 2019,
+      "accuracy": 0.7939574046557701,
+      "balanced_accuracy": 0.7998732065763227,
+      "cohen_kappa": 0.6430477516450368,
+      "precision_macro": 0.6352453109915047,
+      "recall_macro": 0.7998732065763227,
+      "f1_macro": 0.6962906843816448,
+      "precision_weighted": 0.8393947456746987,
+      "recall_weighted": 0.7939574046557701,
+      "f1_weighted": 0.8072729027518227,
+      "roc_auc_macro_ovr": 0.9549374784399738,
+      "roc_auc_weighted_ovr": 0.9535022090808717,
+      "brier_score": 0.458958763588516,
+      "mean_predictive_entropy": 0.7052344154841395,
+      "per_class": {
+        "akiec": {
+          "name": "Actinic keratosis",
+          "precision": 0.640625,
+          "recall": 0.6507936507936508,
+          "f1": 0.6456692913385826,
+          "support": 63,
+          "specificity": 0.9882413087934561,
+          "roc_auc": 0.8878339338462038
+        },
+        "bcc": {
+          "name": "Basal cell carcinoma",
+          "precision": 0.6984126984126984,
+          "recall": 0.8543689320388349,
+          "f1": 0.7685589519650655,
+          "support": 103,
+          "specificity": 0.9801670146137788,
+          "roc_auc": 0.9842663720939661
+        },
+        "bkl": {
+          "name": "Benign keratosis",
+          "precision": 0.5807692307692308,
+          "recall": 0.6926605504587156,
+          "f1": 0.6317991631799164,
+          "support": 218,
+          "specificity": 0.9394780677401444,
+          "roc_auc": 0.939050170904034
+        },
+        "df": {
+          "name": "Dermatofibroma",
+          "precision": 0.45454545454545453,
+          "recall": 0.8333333333333334,
+          "f1": 0.5882352941176471,
+          "support": 18,
+          "specificity": 0.9910044977511244,
+          "roc_auc": 0.9949192070631351
+        },
+        "mel": {
+          "name": "Melanoma",
+          "precision": 0.4956521739130435,
+          "recall": 0.7533039647577092,
+          "f1": 0.5979020979020979,
+          "support": 227,
+          "specificity": 0.9029017857142857,
+          "roc_auc": 0.9176909612964128
+        },
+        "nv": {
+          "name": "Melanocytic nevus",
+          "precision": 0.9669565217391304,
+          "recall": 0.8146520146520146,
+          "f1": 0.8842942345924454,
+          "support": 1365,
+          "specificity": 0.9418960244648318,
+          "roc_auc": 0.9610825464036474
+        },
+        "vasc": {
+          "name": "Vascular lesion",
+          "precision": 0.6097560975609756,
+          "recall": 1.0,
+          "f1": 0.7575757575757576,
+          "support": 25,
+          "specificity": 0.9919759277833501,
+          "roc_auc": 0.9997191574724172
+        }
+      },
+      "confusion_matrix": [
+        [
+          41,
+          7,
+          12,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          3,
+          88,
+          3,
+          1,
+          7,
+          0,
+          1
+        ],
+        [
+          8,
+          16,
+          151,
+          2,
+          30,
+          10,
+          1
+        ],
+        [
+          0,
+          2,
+          1,
+          15,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          3,
+          17,
+          0,
+          171,
+          28,
+          3
+        ],
+        [
+          7,
+          10,
+          76,
+          15,
+          134,
+          1112,
+          11
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          25
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "akiec",
+        "bcc",
+        "bkl",
+        "df",
+        "mel",
+        "nv",
+        "vasc"
+      ],
+      "melanoma_focus": {
+        "support": 227,
+        "true_positives": 171,
+        "false_negatives": 56,
+        "false_positives": 174,
+        "sensitivity_recall": 0.7533039647577092,
+        "precision": 0.4956521739130435,
+        "missed_as": {
+          "akiec": 5,
+          "bcc": 3,
+          "bkl": 17,
+          "nv": 28,
+          "vasc": 3
+        }
+      },
+      "classification_report_text": "              precision    recall  f1-score   support\n\n       akiec     0.6406    0.6508    0.6457        63\n         bcc     0.6984    0.8544    0.7686       103\n         bkl     0.5808    0.6927    0.6318       218\n          df     0.4545    0.8333    0.5882        18\n         mel     0.4957    0.7533    0.5979       227\n          nv     0.9670    0.8147    0.8843      1365\n        vasc     0.6098    1.0000    0.7576        25\n\n    accuracy                         0.7940      2019\n   macro avg     0.6352    0.7999    0.6963      2019\nweighted avg     0.8394    0.7940    0.8073      2019\n",
+      "method": "Unweighted soft voting (published baseline)",
+      "members": [
+        "efficientnet_b0",
+        "densenet121"
+      ]
+    },
+    "entropy_weighted": {
+      "n_samples": 2019,
+      "accuracy": 0.7934621099554234,
+      "balanced_accuracy": 0.802689101708934,
+      "cohen_kappa": 0.6428260221222063,
+      "precision_macro": 0.6322282392225318,
+      "recall_macro": 0.802689101708934,
+      "f1_macro": 0.695468266446863,
+      "precision_weighted": 0.8394520010037609,
+      "recall_weighted": 0.7934621099554234,
+      "f1_weighted": 0.8068853477332805,
+      "roc_auc_macro_ovr": 0.9537965971647845,
+      "roc_auc_weighted_ovr": 0.9529761499569421,
+      "brier_score": 0.4588788244267,
+      "mean_predictive_entropy": 0.6984468927806853,
+      "per_class": {
+        "akiec": {
+          "name": "Actinic keratosis",
+          "precision": 0.6363636363636364,
+          "recall": 0.6666666666666666,
+          "f1": 0.6511627906976745,
+          "support": 63,
+          "specificity": 0.9877300613496932,
+          "roc_auc": 0.8839062550718991
+        },
+        "bcc": {
+          "name": "Basal cell carcinoma",
+          "precision": 0.6953125,
+          "recall": 0.8640776699029126,
+          "f1": 0.7705627705627706,
+          "support": 103,
+          "specificity": 0.9796450939457203,
+          "roc_auc": 0.9846413442244157
+        },
+        "bkl": {
+          "name": "Benign keratosis",
+          "precision": 0.5807692307692308,
+          "recall": 0.6926605504587156,
+          "f1": 0.6317991631799164,
+          "support": 218,
+          "specificity": 0.9394780677401444,
+          "roc_auc": 0.9367935244945468
+        },
+        "df": {
+          "name": "Dermatofibroma",
+          "precision": 0.45454545454545453,
+          "recall": 0.8333333333333334,
+          "f1": 0.5882352941176471,
+          "support": 18,
+          "specificity": 0.9910044977511244,
+          "roc_auc": 0.9941973457715586
+        },
+        "mel": {
+          "name": "Melanoma",
+          "precision": 0.4956268221574344,
+          "recall": 0.748898678414097,
+          "f1": 0.5964912280701754,
+          "support": 227,
+          "specificity": 0.9034598214285714,
+          "roc_auc": 0.9162282685651353
+        },
+        "nv": {
+          "name": "Melanocytic nevus",
+          "precision": 0.967741935483871,
+          "recall": 0.8131868131868132,
+          "f1": 0.8837579617834395,
+          "support": 1365,
+          "specificity": 0.9434250764525994,
+          "roc_auc": 0.9610702243729765
+        },
+        "vasc": {
+          "name": "Vascular lesion",
+          "precision": 0.5952380952380952,
+          "recall": 1.0,
+          "f1": 0.746268656716418,
+          "support": 25,
+          "specificity": 0.9914744232698094,
+          "roc_auc": 0.9997392176529589
+        }
+      },
+      "confusion_matrix": [
+        [
+          42,
+          7,
+          12,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          3,
+          89,
+          3,
+          1,
+          6,
+          0,
+          1
+        ],
+        [
+          8,
+          16,
+          151,
+          2,
+          30,
+          10,
+          1
+        ],
+        [
+          0,
+          2,
+          1,
+          15,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          4,
+          17,
+          0,
+          170,
+          27,
+          3
+        ],
+        [
+          7,
+          10,
+          76,
+          15,
+          135,
+          1110,
+          12
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          25
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "akiec",
+        "bcc",
+        "bkl",
+        "df",
+        "mel",
+        "nv",
+        "vasc"
+      ],
+      "melanoma_focus": {
+        "support": 227,
+        "true_positives": 170,
+        "false_negatives": 57,
+        "false_positives": 173,
+        "sensitivity_recall": 0.748898678414097,
+        "precision": 0.4956268221574344,
+        "missed_as": {
+          "akiec": 6,
+          "bcc": 4,
+          "bkl": 17,
+          "nv": 27,
+          "vasc": 3
+        }
+      },
+      "classification_report_text": "              precision    recall  f1-score   support\n\n       akiec     0.6364    0.6667    0.6512        63\n         bcc     0.6953    0.8641    0.7706       103\n         bkl     0.5808    0.6927    0.6318       218\n          df     0.4545    0.8333    0.5882        18\n         mel     0.4956    0.7489    0.5965       227\n          nv     0.9677    0.8132    0.8838      1365\n        vasc     0.5952    1.0000    0.7463        25\n\n    accuracy                         0.7935      2019\n   macro avg     0.6322    0.8027    0.6955      2019\nweighted avg     0.8395    0.7935    0.8069      2019\n",
+      "method": "Entropy-weighted fusion, \u03b2=1.500 (proposed)",
+      "members": [
+        "efficientnet_b0",
+        "densenet121"
+      ],
+      "beta": 1.5,
+      "temperature_for_display": 0.55,
+      "tuning": {
+        "best_beta": 1.5,
+        "best_val_accuracy": 0.8027613412228797,
+        "best_val_macro_f1": 0.73674454579438,
+        "baseline_val_accuracy": 0.8007889546351085,
+        "baseline_val_macro_f1": 0.7302302100767425,
+        "val_macro_f1_gain_pp": 0.6514335717637487,
+        "val_accuracy_gain_pp": 0.19723865877712132,
+        "reduces_to_simple_averaging": false
+      }
+    }
+  },
+  "figures": {
+    "beta_sweep": "experiments/graphs/beta_sweep.png",
+    "training_accuracy": "experiments/graphs/training_accuracy.png",
+    "training_loss": "experiments/graphs/training_loss.png",
+    "validation_macro_f1": "experiments/graphs/validation_macro_f1.png",
+    "class_distribution": "experiments/graphs/class_distribution.png",
+    "confusion_single_efficientnet_b0": "experiments/graphs/confusion_single_efficientnet_b0.png",
+    "confusion_single_densenet121": "experiments/graphs/confusion_single_densenet121.png",
+    "confusion_ensemble_simple_average": "experiments/graphs/confusion_ensemble_simple_average.png",
+    "confusion_ensemble_entropy_weighted": "experiments/graphs/confusion_ensemble_entropy_weighted.png",
+    "model_comparison": "experiments/graphs/model_comparison.png"
+  },
+  "fusion_tuning_sweep": [
+    {
+      "beta": 0.0,
+      "val_accuracy": 0.8007889546351085,
+      "val_macro_f1": 0.7302302100767425
+    },
+    {
+      "beta": 0.25,
+      "val_accuracy": 0.8007889546351085,
+      "val_macro_f1": 0.7304566421129717
+    },
+    {
+      "beta": 0.5,
+      "val_accuracy": 0.8017751479289941,
+      "val_macro_f1": 0.7339150312855607
+    },
+    {
+      "beta": 0.75,
+      "val_accuracy": 0.8017751479289941,
+      "val_macro_f1": 0.7336418272618992
+    },
+    {
+      "beta": 1.0,
+      "val_accuracy": 0.8027613412228797,
+      "val_macro_f1": 0.7340589413793035
+    },
+    {
+      "beta": 1.25,
+      "val_accuracy": 0.8027613412228797,
+      "val_macro_f1": 0.7340589413793035
+    },
+    {
+      "beta": 1.5,
+      "val_accuracy": 0.8027613412228797,
+      "val_macro_f1": 0.73674454579438
+    },
+    {
+      "beta": 1.75,
+      "val_accuracy": 0.8027613412228797,
+      "val_macro_f1": 0.73674454579438
+    },
+    {
+      "beta": 2.0,
+      "val_accuracy": 0.8017751479289941,
+      "val_macro_f1": 0.7294473896437841
+    },
+    {
+      "beta": 2.25,
+      "val_accuracy": 0.8017751479289941,
+      "val_macro_f1": 0.7295530283560911
+    },
+    {
+      "beta": 2.5,
+      "val_accuracy": 0.8017751479289941,
+      "val_macro_f1": 0.7295530283560911
+    },
+    {
+      "beta": 2.75,
+      "val_accuracy": 0.8017751479289941,
+      "val_macro_f1": 0.7295530283560911
+    },
+    {
+      "beta": 3.0,
+      "val_accuracy": 0.8017751479289941,
+      "val_macro_f1": 0.7236224413355276
+    },
+    {
+      "beta": 3.25,
+      "val_accuracy": 0.8017751479289941,
+      "val_macro_f1": 0.7236224413355276
+    },
+    {
+      "beta": 3.5,
+      "val_accuracy": 0.8007889546351085,
+      "val_macro_f1": 0.7232055526569507
+    },
+    {
+      "beta": 3.75,
+      "val_accuracy": 0.7978303747534516,
+      "val_macro_f1": 0.7171791686893437
+    },
+    {
+      "beta": 4.0,
+      "val_accuracy": 0.7978303747534516,
+      "val_macro_f1": 0.7171791686893437
+    },
+    {
+      "beta": 4.25,
+      "val_accuracy": 0.796844181459566,
+      "val_macro_f1": 0.7167639152868774
+    },
+    {
+      "beta": 4.5,
+      "val_accuracy": 0.796844181459566,
+      "val_macro_f1": 0.7167639152868774
+    },
+    {
+      "beta": 4.75,
+      "val_accuracy": 0.796844181459566,
+      "val_macro_f1": 0.7167639152868774
+    },
+    {
+      "beta": 5.0,
+      "val_accuracy": 0.796844181459566,
+      "val_macro_f1": 0.7167639152868774
+    },
+    {
+      "beta": 5.25,
+      "val_accuracy": 0.796844181459566,
+      "val_macro_f1": 0.7167639152868774
+    },
+    {
+      "beta": 5.5,
+      "val_accuracy": 0.796844181459566,
+      "val_macro_f1": 0.7167639152868774
+    },
+    {
+      "beta": 5.75,
+      "val_accuracy": 0.796844181459566,
+      "val_macro_f1": 0.7167639152868774
+    },
+    {
+      "beta": 6.0,
+      "val_accuracy": 0.796844181459566,
+      "val_macro_f1": 0.7167639152868774
+    },
+    {
+      "beta": 6.25,
+      "val_accuracy": 0.796844181459566,
+      "val_macro_f1": 0.7167639152868774
+    },
+    {
+      "beta": 6.5,
+      "val_accuracy": 0.796844181459566,
+      "val_macro_f1": 0.7167639152868774
+    },
+    {
+      "beta": 6.75,
+      "val_accuracy": 0.796844181459566,
+      "val_macro_f1": 0.7167639152868774
+    },
+    {
+      "beta": 7.0,
+      "val_accuracy": 0.796844181459566,
+      "val_macro_f1": 0.7167639152868774
+    },
+    {
+      "beta": 7.25,
+      "val_accuracy": 0.796844181459566,
+      "val_macro_f1": 0.7167639152868774
+    },
+    {
+      "beta": 7.5,
+      "val_accuracy": 0.7958579881656804,
+      "val_macro_f1": 0.7163504593930712
+    },
+    {
+      "beta": 7.75,
+      "val_accuracy": 0.7958579881656804,
+      "val_macro_f1": 0.7163504593930712
+    },
+    {
+      "beta": 8.0,
+      "val_accuracy": 0.7958579881656804,
+      "val_macro_f1": 0.7163504593930712
+    },
+    {
+      "beta": 8.25,
+      "val_accuracy": 0.7958579881656804,
+      "val_macro_f1": 0.7163504593930712
+    },
+    {
+      "beta": 8.5,
+      "val_accuracy": 0.7958579881656804,
+      "val_macro_f1": 0.7163504593930712
+    },
+    {
+      "beta": 8.75,
+      "val_accuracy": 0.7948717948717948,
+      "val_macro_f1": 0.7129193129231837
+    },
+    {
+      "beta": 9.0,
+      "val_accuracy": 0.7948717948717948,
+      "val_macro_f1": 0.7129193129231837
+    },
+    {
+      "beta": 9.25,
+      "val_accuracy": 0.7948717948717948,
+      "val_macro_f1": 0.7129193129231837
+    },
+    {
+      "beta": 9.5,
+      "val_accuracy": 0.7948717948717948,
+      "val_macro_f1": 0.7129193129231837
+    },
+    {
+      "beta": 9.75,
+      "val_accuracy": 0.7948717948717948,
+      "val_macro_f1": 0.7129193129231837
+    },
+    {
+      "beta": 10.0,
+      "val_accuracy": 0.7948717948717948,
+      "val_macro_f1": 0.7129193129231837
+    },
+    {
+      "beta": 10.25,
+      "val_accuracy": 0.7948717948717948,
+      "val_macro_f1": 0.7129193129231837
+    },
+    {
+      "beta": 10.5,
+      "val_accuracy": 0.7938856015779092,
+      "val_macro_f1": 0.7102446067546849
+    },
+    {
+      "beta": 10.75,
+      "val_accuracy": 0.7938856015779092,
+      "val_macro_f1": 0.7102446067546849
+    },
+    {
+      "beta": 11.0,
+      "val_accuracy": 0.7938856015779092,
+      "val_macro_f1": 0.7102446067546849
+    },
+    {
+      "beta": 11.25,
+      "val_accuracy": 0.7938856015779092,
+      "val_macro_f1": 0.7102446067546849
+    },
+    {
+      "beta": 11.5,
+      "val_accuracy": 0.7938856015779092,
+      "val_macro_f1": 0.7102446067546849
+    },
+    {
+      "beta": 11.75,
+      "val_accuracy": 0.7938856015779092,
+      "val_macro_f1": 0.7102446067546849
+    },
+    {
+      "beta": 12.0,
+      "val_accuracy": 0.7938856015779092,
+      "val_macro_f1": 0.7102446067546849
+    }
+  ],
+  "selected_model": {
+    "key": "single:densenet121",
+    "accuracy": 0.8053491827637445,
+    "balanced_accuracy": 0.8134617403561512,
+    "f1_macro": 0.6967241479992211,
+    "note": "Selected by macro-F1. Both ensembles were configured entirely on validation; the test set was read once, here."
+  },
+  "research_comparison": {
+    "our_result": {
+      "model": "single:densenet121",
+      "accuracy": 0.8053491827637445,
+      "balanced_accuracy": 0.8134617403561512,
+      "f1_macro": 0.6967241479992211,
+      "source": "measured by this project on a held-out, lesion-grouped test set"
+    },
+    "our_internal_baseline_accuracy": 0.7518573551263001,
+    "benchmark": {
+      "citation": "Umadevi V., Shivaram J.M., Guggari S., Okoye K. (2025)",
+      "venue": "Applied Sciences 15(24), 13083",
+      "label": "Stacking (Random Forest meta-learner)",
+      "accuracy": 0.84,
+      "source": "reported by the paper's authors; not reproduced by us",
+      "caveats": [
+        "Split is image-level and stratified, not grouped by lesion_id, so images of the same physical lesion can appear in both train and test. Our lesion-grouped protocol is therefore STRICTER, which makes our comparison conservative rather than flattering.",
+        "Paper states a 60/20/20 split but Table 1 lists 7210/1803/1002, which is 72/18/10.",
+        "Table 9 reports accuracy 0.6892 +/- 0.0201 over five runs, which does not reconcile with the 0.81-0.84 headline figures."
+      ]
+    },
+    "target_accuracy": 0.845,
+    "target_improvement_pp": 0.5,
+    "achieved_improvement_pp": -3.4650817236255516,
+    "target_met": false,
+    "methodological_differences": [
+      "We split at lesion level; the benchmark splits at image level. Images of one physical lesion can therefore appear on both sides of the benchmark's split but never of ours, so our protocol is stricter and this comparison understates rather than overstates our result.",
+      "Test set sizes differ (ours is ~20% of lesions; the benchmark's is 1,002 images), so the two accuracies carry different uncertainty.",
+      "We did not re-run the benchmark's code; its numbers are quoted from the paper."
+    ],
+    "interpretation": "A like-for-like claim requires identical data, splits and metrics. Those conditions are only partly met here, so this is a comparison under stated differences, not a reproduction."
+  }
+}

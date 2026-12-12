@@ -26,8 +26,8 @@ import torch.nn as nn
 from torch.utils.data import DataLoader
 
 from .config import (CACHE_SIZE, CLASSES, DATA_DIR, DEFAULT_TRAIN, EXPERIMENTS_DIR,
-                     IMG_SIZE, MODELS_DIR, NORM_MEAN, NORM_STD, NUM_CLASSES, SEED,
-                     SPLIT_CSV, ensure_dirs)
+                     IMG_SIZE, MODELS_DIR, NORM_MEAN, NORM_STD, NUM_CLASSES, PROJECT_ROOT,
+                     SEED, SPLIT_CSV, ensure_dirs)
 from .data import (HAM10000Dataset, build_cache, build_or_load_splits,
                    class_distribution, compute_class_weights, verify_no_leakage)
 from .models import (build_model, count_parameters, param_groups, pick_device,
@@ -207,7 +207,11 @@ def train_one_model(arch: str = "efficientnet_b0",
         "epochs_run": cfg["epochs"],
         "total_minutes": round((time.time() - t_start) / 60, 2),
         "config": cfg,
-        "checkpoint": str(ckpt_path),
+        # Relative to the project root: see the identical comment on
+        # ml.evaluate._relative — a path baked in as absolute at training
+        # time (e.g. Colab's /content/project/...) would not resolve once
+        # the checkpoint is used from a different machine.
+        "checkpoint": Path(ckpt_path).resolve().relative_to(PROJECT_ROOT).as_posix(),
         "history": history,
         "n_train_images": len(train_ds), "n_val_images": len(val_ds),
     }
