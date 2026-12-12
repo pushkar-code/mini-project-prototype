@@ -210,12 +210,15 @@ ml/
   inference.py              app-facing predictor
   benchmarks.py             published results as data, with caveats
   palette.py                validated chart colours, shared by figures and app
+assets/samples/             real HAM10000 test images for the demo (from the
+                            results bundle; not committed)
 notebooks/
   train_ham10000_colab.ipynb
 scripts/package_for_colab.py
 tests/                      split-leakage and fusion-correctness tests
-docs/PROTOTYPE_README.md    the original Flask prototype's README
-app.py, templates/, static/ the original Flask prototype, left intact
+prototype/                  the original Flask prototype — SUPERSEDED, kept as
+                            a design reference only. See prototype/README.md.
+docs/PROTOTYPE_README.md    the prototype's original README, as written
 ```
 
 ### A note on `ml/preprocessing.py`
@@ -262,13 +265,17 @@ preprocessing config disagrees with `ml/config.py`.
 
 ## The original prototype
 
-`app.py`, `templates/` and `static/` hold the original Flask prototype, kept
-intact as a design reference — its slate/teal palette and card layout carry over
-into the Streamlit app. Its README is preserved at `docs/PROTOTYPE_README.md`.
+Everything from the pre-ML prototype now lives in [`prototype/`](prototype/),
+isolated so it cannot be mistaken for the deliverable. It is kept as a design
+reference: its slate/teal palette and card layout carry over into the Streamlit
+app.
 
-Note that the prototype produced **simulated** predictions: it seeded a random
-number generator from a hash of the image bytes and drew probabilities from a
-Dirichlet distribution, and its "+0.5% improvement" was the hardcoded constant
+It produced **simulated** predictions — a random generator seeded from a hash of
+the image bytes, drawing probabilities from a Dirichlet distribution, with a
+"+0.5% improvement" that was the hardcoded constant
 `target_gain = 0.0051 + (simple_conf * 0.0004)` applied to a single image's
-confidence. Replacing that with measured test-set accuracy is the point of this
+*confidence*. A confidence delta on one image is not an accuracy gain on a test
+set, and replacing that conflation with a measured number is the point of this
 work.
+
+See [`prototype/README.md`](prototype/README.md) for the full account.

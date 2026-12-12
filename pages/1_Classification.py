@@ -40,7 +40,7 @@ if not predictor.available:
     st.stop()
 
 # ── Input ────────────────────────────────────────────────────────────────
-SAMPLES_DIR = Path("static/samples")
+SAMPLES_DIR = Path("assets/samples")
 manifest_path = SAMPLES_DIR / "manifest.json"
 real_samples = []
 if manifest_path.exists():
