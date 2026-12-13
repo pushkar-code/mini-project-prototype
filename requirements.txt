@@ -1,6 +1,21 @@
+# PyTorch's CPU-only wheel index is primary; PyPI is the fallback for every
+# other package. Deployment targets here (Streamlit Community Cloud, most
+# local machines) have no CUDA GPU, yet the default Linux wheel on PyPI
+# bundles the entire NVIDIA CUDA runtime regardless (torch itself ~900 MB,
+# plus ~15 separate nvidia-*-cu12 packages). The CPU build is ~210 MB with
+# zero CUDA dependencies — verified by resolving both against the actual
+# Linux x86_64 / cp313 platform tag before adopting this. Harmless locally:
+# macOS has no CUDA wheel variant in the first place, so Apple Silicon (MPS)
+# and Windows/Linux CPU inference are unaffected either way.
+--index-url https://download.pytorch.org/whl/cpu
+--extra-index-url https://pypi.org/simple
+
 # ── Core ML (training + inference) ───────────────────────────────────────
-torch>=2.2.0
-torchvision>=0.17.0
+# Pinned exactly (not >=): these are the versions the checkpoints in models/
+# were trained and verified against. An open floor could silently resolve a
+# newer torch at deploy time that was never tested against those weights.
+torch==2.15.0
+torchvision==0.29.2
 numpy>=1.26.0
 pandas>=2.1.0
 scikit-learn>=1.4.0
