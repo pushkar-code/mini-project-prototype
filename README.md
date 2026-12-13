@@ -184,8 +184,19 @@ figures contradict it:
   *before* the train/test split, so duplicated minority images land on both
   sides. Images are also resized to **36×36 px**.
 
+Four further papers are recorded in `experiments/benchmarks.json` from a
+literature-survey slide deck, not from the full papers: Rajib & Tonu (2025),
+Roy, Kundu & Halder (2026), Mamidi et al. (2026) and Selvaraj et al. (2024).
+None are used as a comparison target, and for a different reason than Gabani
+or Chowdhury above — those two were *read in full* and shown to contradict
+themselves; these four were not supplied in full, so their numbers (where
+given at all) are recorded as reported, not checked. Rajib & Tonu claim
+99.12%, the highest figure encountered anywhere in this project's review,
+which is exactly why it cannot be taken at face value absent the paper
+itself — see `ml/benchmarks.py` for what is and is not known about each.
+
 Beating 84% under a *stricter* protocol is the defensible position. Being able
-to explain why the 97% numbers are not a target is worth more in a viva than
+to explain why the 97%+ numbers are not a target is worth more in a viva than
 matching them.
 
 ---

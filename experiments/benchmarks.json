@@ -130,6 +130,111 @@
       "why_chosen": "Not a sound comparison target; recorded for completeness."
     },
     {
+      "key": "rajib2025",
+      "citation": "Rajib M.S., Tonu M.T.H. (2025)",
+      "title": "Ensemble Transfer Learning Approach for Multi-Class Skin Cancer Classification",
+      "venue": "IEEE BECITHCON 2025",
+      "year": 2025,
+      "doi": "10.1109/BECITHCON69222.2025.11504273",
+      "dataset": "Described as \"ISIC 2018\"; 10,015 images, 7 lesion types",
+      "n_classes": 7,
+      "models": "Ensemble of pre-trained CNNs with probability averaging (architectures not stated in the source available to us)",
+      "fusion": "Probability averaging",
+      "split": null,
+      "input_size": null,
+      "lesion_grouped": null,
+      "results": {
+        "Ensemble (reported)": 0.9912
+      },
+      "headline_metric": "accuracy",
+      "headline_value": 0.9912,
+      "headline_label": "Ensemble (reported)",
+      "comparable": false,
+      "caveats": [
+        "Not read directly - only a one-paragraph summary from our own literature-survey slides was available. The full paper was not supplied, so the splitting protocol, test-set composition and class balance could not be checked the way the other entries above were.",
+        "Described as the \"ISIC 2018\" dataset with 10,015 images across seven classes - that exact image/class count is HAM10000's signature, not the larger ISIC 2018 Task 3 archive, so this is very likely HAM10000 under a different name. That naming inconsistency is common across this literature and is not by itself evidence of a problem, but it could not be confirmed either way without the paper.",
+        "99.91% would be the highest figure of every paper this project reviewed, including two (Gabani et al. 2026, Chowdhury et al. 2026, below) whose own tables and figures were found to show test-set leakage on closer reading. Without the full paper this number can be neither confirmed nor refuted; it is recorded as reported, not endorsed."
+      ],
+      "why_chosen": "Recorded from the team's literature-survey slides for completeness. Not used as a comparison target: unlike every other entry here, no full text was available to check its methodology against."
+    },
+    {
+      "key": "roy2026",
+      "citation": "Roy A., Kundu S., Halder K. (2026)",
+      "title": "An Ensemble Deep Learning Framework for Skin Lesion Classification Using Dermoscopic Images",
+      "venue": "IEEE QPAIN 2026",
+      "year": 2026,
+      "doi": "10.1109/QPAIN69676.2026.115465",
+      "dataset": "HAM10000",
+      "n_classes": 7,
+      "models": "Multiple CNNs via transfer learning (specific architectures not stated in the source available to us)",
+      "fusion": null,
+      "split": null,
+      "input_size": null,
+      "lesion_grouped": null,
+      "results": {},
+      "headline_metric": null,
+      "headline_value": null,
+      "headline_label": null,
+      "comparable": false,
+      "caveats": [
+        "Not read directly - only a one-paragraph summary from our own literature-survey slides was available, with no accuracy figure stated there; the full paper was not supplied for review."
+      ],
+      "why_chosen": "Recorded for completeness. Confirms HAM10000 with preprocessing, class balancing and transfer learning across multiple CNNs is a common approach in this literature, consistent with the design used here."
+    },
+    {
+      "key": "mamidi2026",
+      "citation": "Mamidi S., Yaku B., Krishna P.S., Kathirisetty N., Kumar S.S. (2026)",
+      "title": "Skin Cancer Detection System Using Ensemble Transfer Learning Model Embedded with Particle Swarm Optimization",
+      "venue": "IEEE OTCON 2026",
+      "year": 2026,
+      "doi": "10.1109/OTCON69332.2026.11629647",
+      "dataset": "HAM10000",
+      "n_classes": null,
+      "models": "ResNet50 + VGG + MobileNet, with particle swarm optimisation (PSO) for feature selection",
+      "fusion": "PSO-selected feature ensemble (fusion mechanics not stated in the source available to us)",
+      "split": null,
+      "input_size": null,
+      "lesion_grouped": null,
+      "results": {},
+      "headline_metric": null,
+      "headline_value": null,
+      "headline_label": null,
+      "comparable": false,
+      "caveats": [
+        "Not read directly - only a one-paragraph summary from our own literature-survey slides was available, with no accuracy figure stated there; the full paper was not supplied for review."
+      ],
+      "why_chosen": "Recorded for completeness. Relevant as a precedent for combining transfer learning with an optimisation step over how base models are fused - conceptually adjacent to this project's own validation-tuned entropy weighting, though the two techniques are not the same."
+    },
+    {
+      "key": "selvaraj2024",
+      "citation": "Selvaraj K.M., Gnanagurusubbiah S., Roy R.R.R., Peter J.H.J., Balu S. (2024)",
+      "title": "Enhancing Skin Lesion Classification with Advanced Deep Learning Ensemble Models: A Path Towards Accurate Medical Diagnostics",
+      "venue": "Current Problems in Cancer 49, 101077",
+      "year": 2024,
+      "doi": "10.1016/j.currproblcancer.2024.101077",
+      "dataset": "Not stated in either source available to us",
+      "n_classes": null,
+      "models": "ResNeXt101 + SE-ResNeXt101 + ResNet152V2 + DenseNet201 + GoogLeNet + Xception (per a secondary description inside Gabani et al. 2026's related-work section, not read directly)",
+      "fusion": "\"Average\" and \"weighted\" ensembles of model outputs, per the same secondary description",
+      "split": null,
+      "input_size": null,
+      "lesion_grouped": null,
+      "results": {
+        "Average ensemble, macro ROC-AUC (as reported by Gabani et al. 2026)": 0.96,
+        "Weighted ensemble, macro ROC-AUC (as reported by Gabani et al. 2026)": 0.97
+      },
+      "headline_metric": "macro ROC-AUC",
+      "headline_value": 0.97,
+      "headline_label": "Weighted ensemble",
+      "comparable": false,
+      "caveats": [
+        "Not read directly. This entry rests on TWO secondary sources: our own literature-survey slide (\"macro-average ROC-AUC scores in 96-97% range\") and a related-work description inside Gabani et al. (2026), one of the five papers this project did read in full. The two independently agree on 96-97%, which is some corroboration, but neither is the primary source, and image inpainting is mentioned by our slide but not by Gabani's description - a detail that could not be reconciled without the paper itself.",
+        "The metric is macro ROC-AUC, not accuracy, so it is not directly comparable to this project's accuracy-based improvement target regardless of verification status.",
+        "Dataset, class count and splitting protocol are not stated in either secondary source."
+      ],
+      "why_chosen": "Recorded for completeness from the team's literature survey; corroborated, though not verified, by a second independent mention inside Gabani et al. (2026)."
+    },
+    {
       "key": "adhikari2025",
       "citation": "Adhikari E. (2025)",
       "title": "The Colorblind Algorithm? Racial Bias in AI-Powered Skin Cancer Detection Models",
